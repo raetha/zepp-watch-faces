@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2026 raetha. Licensed CC BY-NC-SA 4.0 (see faces/sextant/LICENSE).
+ * Copyright (c) 2026 Elias Hunt (raetha). Licensed CC BY-NC-SA 4.0 (see faces/sextant/LICENSE).
  *
  * Sextant watch face for Zepp OS (API level 4.2: @zos/ui, @zos/sensor, @zos/settings).
  *
