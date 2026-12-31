@@ -44,7 +44,12 @@
     "tideData": {
      "count": 0,
      "data": []
-    }
+    },
+    "forecastData": {
+     "count": 0,
+     "data": []
+    },
+    "cityName": ""
    }
   }
  },

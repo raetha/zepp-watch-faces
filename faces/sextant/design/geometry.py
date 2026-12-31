@@ -52,7 +52,7 @@ def divider_points(side, top):
     return pts
 
 
-# original divider flare slope (bend at ELBOW_Y), kept for the band separators
+# the band separators flare at their own slope: a divider bent at ELBOW_Y instead
 _ex, _ey = DIV_X[0], ELBOW_Y
 _rx = C + 250 * math.cos(math.radians(RIM_ANGLE))
 _ry = C + 250 * math.sin(math.radians(RIM_ANGLE))

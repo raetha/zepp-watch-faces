@@ -20,7 +20,8 @@ This is the canonical guide for the repository. Read it before changing anything
 | `lib/py/zfkit/` | Shared generator helpers: `fonts.py` (instancing, subsetting, text-box maths), `icons.py` (original icon artwork). |
 | `tools/emu/` | Face-specific emulator scripts: README screenshots (`screenshots.mjs`) and `audit.py`; the emulator itself is `zepp-devkit emu` (see "Testing on the emulator"). |
 | `zepp-devkit.json` | The releasable faces, for `zepp-devkit release-plan`. |
-| `tools/` | `generate.py` (all faces), `harness/` (offline runner), `preview.py`, `make_covers.py`, `make_qr.py`, `build_site.py`, `stores.py` (each face's store links, used by the install page and release notes), `new_face.py`, `release_notes.py`, and the test-build helpers `make_dev_variant.py` (the DEV app IDs) and `dev_site.py`. The shared parts (DEV variants, previews, release plans, packages, QR codes, the emulator) come from zepp-devkit (below). |
+| `tools/test/` | Tests of the shared helpers, the faces' behaviour over time and the workflow rules, run by `npm test` after the scenarios. |
+| `tools/` | `generate.py` (all faces), `check_assets.py` (are the generated files current), `harness/` (offline runner), `preview.py`, `make_covers.py`, `make_qr.py`, `build_site.py`, `stores.py` (each face's store links, used by the install page and release notes), `new_face.py`, `release_notes.py`, and the test-build helpers `make_dev_variant.py` (the DEV app IDs) and `dev_site.py`. The shared parts (DEV variants, previews, release plans, packages, QR codes, the emulator) come from zepp-devkit (below). |
 | `fonts/` | The OFL variable font Roboto Condensed and its licence. |
 
 **Shared Zepp tooling** (DEV variants, Zepp previews, releases from changelogs, packages, QR codes, the emulator) comes from [raetha/zepp-devkit](https://github.com/raetha/zepp-devkit), shared with Kestrel and pinned once, in `tools/requirements.txt`, so CI and sessions run the same commit (`pip install -r tools/requirements.txt` gives the `zepp-devkit` command). Change shared behaviour there, not here; to try a devkit change, point the pin at its `dev` commit on a branch here, and once a devkit release is tagged, pin the tag. This repo keeps its own settings and texts: `zepp-devkit.json`, `tools/make_dev_variant.py` (the DEV app IDs), `tools/release_notes.py` and `tools/stores.py`, the pages.
@@ -33,19 +34,21 @@ Faces import shared JS with relative paths, for example `import { isNight } from
 
 ```bash
 pip install -r tools/requirements.txt     # pillow, cairosvg, fonttools, numpy, qrcode
-npm install                               # esbuild for the harness
-npm install -g @zeppos/zeus-cli           # only needed to build/preview on a watch
+npm install                               # esbuild for the harness, ws for the emulator
+npm install -g @zeppos/zeus-cli@1.9.3     # only needed to build/preview on a watch (the version CI uses)
 ```
 
 ## Everyday loop
 
 1. Change a face's design constants in `faces/<face>/design/config.py`, or its drawing code.
-2. `npm run assets` (or `python3 faces/<face>/design/generate.py`) regenerates its assets and `layout.generated.js`.
+2. `npm run assets` (or `python3 faces/<face>/design/generate.py`) regenerates its assets and `layout.generated.js`. CI fails when they aren't what the generators make (`python3 tools/check_assets.py`, which compares pictures by their pixels: other library versions can save the same picture as different bytes).
 3. `npm test` runs every scenario of every face through the real watch-face code against stubbed Zepp OS modules (`@zos/ui`, `@zos/sensor`, `@zos/settings`, `@zos/utils`, `@zos/app`, `@zos/router`). It fails on:
    - runtime errors,
    - missing assets,
    - the wrong theme for a scenario (a scenario's `expect_theme`, default `color`).
    - a normal-screen widget in the always-on copy of the face (scenarios with `"aod": true`, like `aod.json`).
+
+   Then the tests in `tools/test/`: the shared helpers, what a face listens to, redraws and opens over time, and the workflow rules. The stubbed sensors have only the methods and events the real classes have (`@zeppos/device-types`), so code that listens for an event a sensor doesn't have shows up.
 4. `npm run previews` renders quick approximations of every scenario (normal, always-on and edit mode) to `faces/<face>/previews/`. They're for trying ideas fast, without the emulator.
 5. **Validate on the real firmware** (see "Testing on the emulator"): `npm run emu -- start`, then `npm run emu -- install <face>`, then `npm run emu -- shot out.png`.
 6. `npm run screenshots -- <face>` retakes the README screenshots on the emulator and refreshes `icon.png` and `cover.png`. Do this before a release.
@@ -59,13 +62,13 @@ Never hand-edit `layout.generated.js` or anything under `assets/common.r/`. They
 npm run new-face -- harbor --title "Harbor"
 ```
 
-This copies Sextant's code, generator and scenarios (not its screenshots) to `faces/harbor/`, with a fresh `appId`, version 0.1.0, a starter `CHANGELOG.md`, and a `DRAFT` marker so it isn't released yet. Then:
+This copies Sextant's code, generator and scenarios (not its README, docs or screenshots) to `faces/harbor/`, with a fresh `appId`, version 0.1.0, a starter `CHANGELOG.md`, and a `DRAFT` marker so it isn't released yet. Then:
 
 1. Rework `faces/harbor/design/` and `faces/harbor/watchface/index.js`.
 2. Run `npm run assets && npm test && npm run previews`, then check it on the emulator. Copy and adapt `emu-shots.json` and run `npm run screenshots -- harbor`.
 3. Run `npm run qr -- harbor` to create `faces/harbor/docs/install-qr.png`.
-4. Add a `README.md` and `LICENSE` for the face (copy Sextant's and change the name), and add a row to the root README's table.
-5. When it's ready, delete `DRAFT` and include the face in a release pull request (see "Branches and releases"), with its `0.1.0` changelog entry dated.
+4. Add a `README.md` for the face (Sextant's is a good start), check the `LICENSE` it got, and add a row to the root README's table.
+5. When it's ready, delete `DRAFT` and include the face in a release pull request (see "Branches and releases"), with its first changelog section dated.
 
 If more than one face needs a piece of code, move it to `lib/js/` or `lib/py/zfkit/` instead of copying it.
 
@@ -80,11 +83,12 @@ If more than one face needs a piece of code, move it to `lib/js/` or `lib/py/zfk
 - **Gauges**: every tick is its own short `ARC_PROGRESS` (one per 2°, coloured dim or lit), so nothing depends on how the firmware layers arcs over images. An earlier overlay-mask approach failed on the Balance 3: arcs drew on top of the mask.
   - Sensor metrics with a goal (steps, calories, PAI, stand, fat burning) light the first round(progress × N) ticks in fill order.
   - System-bound metrics (floors, current weather, UV, humidity, air quality) have no sensor at API level 4.2. They show their value through `TEXT_FONT`, and the face can't read the number, so floors' ticks stay dim.
-- **Metrics** are defined once in `lib/js/metrics.js`: `METRIC_IDS` is the editor order, and `METRIC_TYPE` gives each metric a fixed editor type number (100001 + n), so reordering or adding metrics never changes what a saved slot shows. Add new metrics at the end of `METRIC_TYPE`. Each metric also needs a colour and title in `design/config.py` (`METRICS`), an icon in `lib/py/zfkit/icons.py`, a sample in the edit previews, and a permission in `app.json` if its sensor needs one. Units drawn small after the value are listed in `UNIT_CHARS`. Moon phase is computed from the date (`lib/js/moon.js`). The compass only runs while a slot shows it and the face is on screen: it starts in `build()` and `resume_call` and stops in `pause_call` and `onDestroy()`. The always-on screen builds the face too, so the start is skipped when `getScene()` (`@zos/app`) is `SCENE_AOD`; on the emulator, going always-on ends with the compass stopped.
+- **Metrics** are defined once in `lib/js/metrics.js`: `METRIC_IDS` is the editor order, and `METRIC_TYPE` gives each metric a fixed editor type number (100001 + n), so reordering or adding metrics never changes what a saved slot shows. Add new metrics at the end of `METRIC_TYPE`. Each metric also needs a colour and title in `design/config.py` (`METRICS`), an icon in `lib/py/zfkit/icons.py`, a sample in the edit previews, and a permission in `app.json` if its sensor needs one. Units drawn small after the value are listed in `UNIT_CHARS`. Moon phase is computed from the date (`lib/js/moon.js`). The compass only runs while a slot shows it and the face is on screen: it starts in `build()` and `resume_call` and stops in `pause_call` and `onDestroy()`. The always-on screen builds the face too; its copy (`getScene()` from `@zos/app` is `SCENE_AOD`) leaves the compass alone.
 - **Tap to open an app:** each complication gets a transparent `IMG` over its edit box with `CLICK_DOWN` / `CLICK_UP` listeners that call `launchApp({ appId: SYSTEM_APP_..., native: true })` (`@zos/router`; the map is `METRIC_APP` in `lib/js/metrics.js`). Only a quick, still tap counts (`TAP_MAX_MS`, `TAP_MAX_MOVE`), so long presses and swipes behave as before. The tap areas must be created last in `render()`: any widget created after them, even an always-on one that isn't showing, takes the taps. The emulator delivers the taps and calls the launcher, but its image has no system apps installed (`amFindHashData ... failed`), so the apps themselves only open on a watch.
 - **Editor:** the firmware draws it. Tapping a selected box steps to the next option, and swiping up or down on it (or turning the crown) scrolls through them. A face can't replace it with a full-screen list.
 - **Text** is `TEXT` / `TEXT_FONT` with the bundled Roboto Condensed. The time is `IMG_TIME` with pre-rendered fixed-width digits (Roboto Condensed, size solved from `TIME_SIDE_GAP`, currently 121px, brass gradient).
-- **Always-on** widgets use `show_level: ONLY_AOD`: outline digits (2px, `AOD_STROKE`), date and battery. The time is centred in the band on both screens, so nothing jumps. The always-on screen builds its own copy of the face; that copy creates only the always-on widgets and ignores sensor updates (`isAod()` in `sextant.js`).
+- **Always-on** widgets use `show_level: ONLY_AOD`: outline digits (2px, `AOD_STROKE`), date and battery. The time is centred in the band on both screens, so nothing jumps. The always-on screen builds its own copy of the face; that copy creates only the always-on widgets and follows only the clock (`isAod()` in `sextant.js`).
+- **Refreshes** come from the minute tick and, at most once a second, from the sensors the slots show. A refresh sets only the widgets whose value changed (`show()`, and each slot's `shown`), since every change makes the watch redraw.
 
 ## Testing on the emulator
 
@@ -99,7 +103,7 @@ One-time setup (Linux x86_64, about 5 minutes). It downloads about 240 MB from Z
 ```bash
 sudo apt-get install -y libvte-2.91-0 libaio1t64 xvfb xdotool   # QEMU's libraries, virtual display, touch input
 npm install                                                     # ws (talks to the emulated watch)
-npm install -g @zeppos/zeus-cli                                  # builds the face
+npm install -g @zeppos/zeus-cli@1.9.3                            # builds the face
 zepp-devkit emu setup                                     # emulator + Balance 2 firmware
 zepp-devkit emu start                                     # boot a factory-fresh watch (about 40 s)
 zepp-devkit emu enable-aod                                # turn the always-on screen on (scheduled 08:00-22:00)
@@ -170,15 +174,14 @@ zepp-devkit emu install sextant && zepp-devkit emu shot a2.png
 
 ### What the emulator confirmed (October 2026)
 
-- **Packages:** a `.zab` holds one `.zpk` per screen and chip. Sextant's first test builds installed the 454×454 build, because the package extraction took the first one. That made the face about 5% small and anchored top-left, which is why the time looked too small and the right-hand dividers sat too far in. `extract_zpk.py` now picks the package by device ID, defaulting to the Balance 3 (11141376).
-- **Arc angles:** truncated to whole degrees (see above). This was the cause of the north marker crowding the tick to its right.
-- **Text:** the firmware matches the line-box model in `text_box_for_ink_centre()` to within half a pixel, as long as boxes sit on whole pixels. Fractional `y` values were being rounded about 1–2px low. `FIRMWARE_TEXT_DY` in `lib/py/zfkit/fonts.py` is the calibration term, and it's 0.
+- **Packages:** a `.zab` holds one `.zpk` per screen and chip. The wrong one still installs, but looks slightly small and anchored top-left (the 454×454 build on a 480×480 watch is about 5% small). `zepp-devkit extract-zpk` picks the package by device ID, defaulting to the Balance 3 (11141376).
+- **Arc angles:** truncated to whole degrees (see above).
+- **Text:** the firmware matches the line-box model in `text_box_for_ink_centre()` to within half a pixel, as long as boxes sit on whole pixels; a fractional `y` lands about 1–2px low. `FIRMWARE_TEXT_DY` in `lib/py/zfkit/fonts.py` is the calibration term, and it's 0.
 - **Arcs:** `radius` is the centre of the stroke (the ticks use `r_center`). The ticks match the offline renders exactly.
 - **Weather:** face code can only read the forecast (per-day high, low and condition index, plus sun and moon times), at API level 1 and at 4.2. The 4.2 firmware names the call `getForecast()`, while the typings still say `getForecastWeather()`; `lib/js/sun.js` uses whichever exists. The current condition and temperature are only available to bound widgets, so the icon and the condition text are both `IMG_LEVEL` widgets bound to `WEATHER_CURRENT`.
-- **API level 4.2** (migrated October 2026): the `@zos/*` modules are on the firmware with the same widget set and data types as API level 1 (`IMG_TIME`, `IMG_STATUS`, `IMG_LEVEL`, `TEXT_FONT`, `WATCHFACE_EDIT_GROUP`, `WIDGET_DELEGATE`). A sensor read without its permission in `app.json` throws "permission denied". `IMG` takes `angle` with `center_x` / `center_y` and the firmware rotates the image.
+- **API level 4.2:** the `@zos/*` modules are on the firmware with the same widget set and data types as API level 1 (`IMG_TIME`, `IMG_STATUS`, `IMG_LEVEL`, `TEXT_FONT`, `WATCHFACE_EDIT_GROUP`, `WIDGET_DELEGATE`). A sensor read without its permission in `app.json` throws "permission denied". `IMG` takes `angle` with `center_x` / `center_y` and the firmware rotates the image.
 - **Edit mode** hides every normal widget and draws only `ONLY_EDIT` widgets and the edit groups, in creation order. So an edit-mode backdrop has to be created before the edit groups.
 - **Custom edit types**, 12-hour mode, status icons, battery bands and automatic night mode all work as designed.
-
 - **Always-on screen**, with the setting on and following the watch face, shows the outline time, date and battery.
 - **466×466** (Active 2 image): both faces' scaled package lays out the same as at 480, with every text, icon and gauge in place (normal screen, colour and night themes).
 
@@ -206,8 +209,8 @@ See `docs/store.md`: what's in place for the Zepp store, what needs the develope
 | Branch | What goes there | What a push does |
 | --- | --- | --- |
 | `main` | One squash-merged commit per release. Never pushed to directly. | Releases every face whose version has no tag yet, and rebuilds the install site. |
-| `dev` | Work that's been adopted, ready for the next release. The changelogs' `## [Unreleased]` sections are kept up to date here. | Publishes DEV test builds on the [test-build page](https://raetha.github.io/zepp-watch-faces/dev/). |
-| `try/<topic>` | Experiments and mock-ups that may be dropped (for example `try/centred-time`). Branched from `dev`. | CI checks only (harness and Zeus build). |
+| `dev` | Work that's been adopted, ready for the next release. The changelogs' `## [Unreleased]` sections are kept up to date here. | Publishes DEV test builds on the [test-build page](https://raetha.github.io/zepp-watch-faces/dev/), when something people install changed. |
+| `try/<topic>` | Experiments and mock-ups that may be dropped (for example `try/centred-time`). Branched from `dev`. | Nothing: open a pull request into `dev` to run CI's checks. |
 
 Day to day:
 
@@ -215,14 +218,16 @@ Day to day:
 2. Anything exploratory or larger starts on `try/<topic>` with a pull request into `dev`, so CI runs first. If it's adopted, Claude squash-merges it into `dev` once CI is green; a change that needs the owner's decision waits on its branch until they've seen it. If it's dropped, delete the branch and note the idea in the face's `docs/design.md` → "Tried and dropped".
 3. Each adopted change adds a line under `## [Unreleased]` in each affected face's `CHANGELOG.md`, written for someone installing the face. Mock-ups and reverted tries get no changelog line.
 4. **`dev` holds each face's expected next version.** With a face's first change after its release, set `version.name` in its `app.json` to what that change calls for (see the version rules below) and increase `version.code` by one; raise it if a later change calls for more. Changes nobody installing the face would notice (docs, CI, tooling) don't move it.
-5. Test on the watch from the test-build page after each push to `dev`.
+5. After every push to `dev`, check that its CI run went green (`gh api "repos/raetha/zepp-watch-faces/actions/runs?branch=dev&per_page=3"`): a red `dev` isn't releasable, and its test build may not be on the page. If only `deploy-pages` failed on GitHub's side, re-run it.
+6. Test on the watch from the test-build page.
 
 Releasing (only when the owner asks):
 
-1. On `dev`, for each face being released: rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (with a fresh empty `## [Unreleased]` above it) and check `version.name` in `app.json` is already `X.Y.Z`. Faces without changes keep their version and aren't released.
-2. Open a pull request from `dev` into `main`, titled with what it releases ("Sextant 1.1.0, Twisted Sextant 1.0.1"). The description is the new changelog sections. CI runs on it.
-3. The owner squash-merges it, keeping the title as the commit message and the changelog sections as its body.
-4. CI on `main` creates each release, then resets `dev` to `main` (the `sync-dev` job). A squash merge doesn't carry `dev`'s commits over, so this keeps `dev` from showing them as unmerged. It only does this when `dev` has the same files as `main`; if work landed on `dev` after the pull request was opened, reset it by hand once that work is in a release (`git checkout dev && git reset --hard origin/main && git push --force-with-lease`).
+1. A full review of the project since the last release is recorded in `docs/audits.md`; if there isn't one, do it first.
+2. On `dev`, for each face being released: rename `## [Unreleased]` to `## [X.Y.Z] - YYYY-MM-DD` (with a fresh empty `## [Unreleased]` above it) and check `version.name` in `app.json` is already `X.Y.Z`. Faces without changes keep their version and aren't released.
+3. Open a pull request from `dev` into `main`, titled with what it releases ("Sextant 1.1.0, Twisted Sextant 1.0.1"). The description is the new changelog sections. CI runs on it.
+4. The owner squash-merges it, keeping the title as the commit message and the changelog sections as its body.
+5. CI on `main` creates each release, then resets `dev` to `main` (the `sync-dev` job). A squash merge doesn't carry `dev`'s commits over, so this keeps `dev` from showing them as unmerged. It only does this when everything on `dev` was released (the same files as `main`, or part of the pull request just merged); if work landed on `dev` after the pull request was opened, reset it by hand once that work is in a release (`git checkout dev && git reset --hard origin/main && git push --force-with-lease`).
 
 Versions follow [Semantic Versioning](https://semver.org/): a new complication, option or look is a minor version (1.1.0), a fix with nothing new is a patch (1.0.1), and a change that drops or renames something people have set up (a removed complication, a slot that moves) is a major version (2.0.0).
 
@@ -237,19 +242,20 @@ Repository settings (owner, one time):
 
 Each face is versioned and released on its own. The version is `version.name` in `faces/<face>/app.json`, and the release notes come from `faces/<face>/CHANGELOG.md` ([Keep a Changelog](https://keepachangelog.com/en/1.1.0/) format). `.github/workflows/build.yml`:
 
-- **On every push and pull request:** runs `zepp-devkit release-plan` (the faces are listed in `zepp-devkit.json`), which fails if a face's version has no changelog section: on `dev` an `[Unreleased]` section is enough for the expected next version, while `main` and pull requests into it need `## [X.Y.Z]`. Then it runs the harness and builds every face with Zeus.
+- **On every push and pull request:** runs `zepp-devkit release-plan` (the faces are listed in `zepp-devkit.json`), which fails if a changelog section is missing: on `dev` an `[Unreleased]` section is enough for the expected next version, while `main` and pull requests into it need a dated `## [X.Y.Z] - YYYY-MM-DD`. Then it checks that the generated files are current, runs the harness and tests, lists `npm audit`'s advisories (report only: nothing from npm ships) and builds every face with Zeus.
 - **On `main`, for each face whose `<face>-X.Y.Z` tag doesn't exist yet** (nor the older `<face>-vX.Y.Z` form, which releases up to 1.1.0 have): creates the tag and a GitHub release titled e.g. "Sextant 1.1.0". The release notes are that version's changelog section plus install instructions, and `<face>-X.Y.Z.zpk` and `.zab` are attached. Anyone watching the repo for releases gets notified.
-- **On every push to `main` or `dev`:** builds a DEV test build of every face from the tip of `dev` and redeploys the Pages site. A scheduled run every 5 days does the same, to keep the test builds' preview codes from expiring (see "Preview uploads from CI"). The public part of the site always comes from the latest release of every face, so the main QR codes install released versions, never unreleased work.
+- **On every push to `main`, and pushes to `dev` that change what people install** (a face's code or assets, `lib/js/`, the pages' scripts): builds a DEV test build of every face from the tip of `dev` and redeploys the Pages site. A push of only docs, tests or CI publishes nothing, since people would install the same thing again. A scheduled run every 5 days does the same, to keep the test builds' preview codes from expiring (see "Preview uploads from CI"). The public part of the site always comes from the latest release of every face, so the main QR codes install released versions, never unreleased work.
 
-A manual run (**Actions → Build and publish → Run workflow**) rebuilds the site the same way.
+A manual run (**Actions → Build and publish → Run workflow**) always rebuilds the site.
 
 ### Test builds (before releasing)
 
-Every push to `dev` (or `main`) publishes a test build of each face, from the tip of `dev`, on an unlisted page: **https://raetha.github.io/zepp-watch-faces/dev/**. It isn't linked from the main site, is marked `noindex`, and is blocked in `robots.txt`. Each run's summary also links to it.
+Pushes to `dev` that change what people install, and every push to `main`, publish a test build of each face, from the tip of `dev`, on an unlisted page: **https://raetha.github.io/zepp-watch-faces/dev/**. It isn't linked from the main site, is marked `noindex`, and is blocked in `robots.txt`. Each run's summary also links to it.
 
-- `tools/make_dev_variant.py` copies the face to `faces/<face>-dev/` (ignored by git). It gets the name "<Name> DEV", the version `<X.Y.Z>-dev.<run number>`, and its own `appId`: the face's "<Name> DEV" app registered in the Zepp Console (the `DEV_APPIDS` table). A face with no entry there falls back to its release ID + 1,000,000 (see "App IDs").
+- `tools/make_dev_variant.py` copies the face to `faces/<face>-dev/` (ignored by git). It gets the name "<Name> DEV", the version `<X.Y.Z>-dev.<n>`, and its own `appId`: the face's "<Name> DEV" app registered in the Zepp Console (the `DEV_APPIDS` table). A face with no entry there falls back to its release ID + 1,000,000 (see "App IDs").
+- X.Y.Z is the expected next version (the next patch while `dev` still holds a released one), and n counts that version's test builds (`zepp-devkit dev-version`). The page's `dev/builds.json` holds the last build's commit and versions; the next run reads them to number its own and to tell whether anything changed. The version code is the workflow's run number, so it always rises.
 - Because the app ID differs, a test build installs **next to** the released face instead of replacing it. Pick it in the watch's face list to try it, then switch back.
-- **Install:** with the preview secrets set (see "Preview uploads from CI"), each face's card on the page shows a Zepp preview QR code. In the Zepp app: **Profile → your watch → Developer Mode → + → Scan**. The face then shows up in the Developer Mode list. Each push makes a new code, and a code expires after 7 days, so reopen the page rather than bookmarking a code. GitHub Pages can cache files for up to 10 minutes.
+- **Install:** with the preview secrets set (see "Preview uploads from CI"), each face's card on the page shows a Zepp preview QR code. In the Zepp app: **Profile → your watch → Developer Mode → + → Scan**. The face then shows up in the Developer Mode list. Each test build makes a new code, and a code expires after 7 days, so reopen the page rather than bookmarking a code. GitHub Pages can cache files for up to 10 minutes.
 - Without the secrets, or when a face's upload failed (a warning on the run, not a failed build), its card falls back to a QR code for our own package (`zpkd1://raetha.github.io/zepp-watch-faces/dev/<face>/<face>.zpk`). That installs the face, but the Zepp app never lists it under Developer Mode: only a real `zeus preview` upload does (tried in Kestrel: our own `.zpk` codes, a `.zab` and a copy of Zeus's upload request never showed up).
 - The plan is to test on the watch, fix, push to `dev` and repeat. Only when it all looks right does a release pull request finalize the changelog and bump `app.json`.
 
@@ -266,7 +272,7 @@ To get the secrets, from any browser including a phone:
 
 When the token expires, the run says so ("Zepp refused the login"): repeat both steps.
 
-**Keeping previews valid:** the workflow also runs on a schedule, every 5 days (`17 9 */5 * *`, UTC), and rebuilds and re-uploads the test builds from the tip of `dev`, so the page always has codes that haven't expired, even when nobody is pushing. A scheduled run fails (`preview-check` job, after the site is redeployed with whatever it has) when a preview didn't upload or the secrets are missing, so GitHub emails the owner. That's the early warning that the login has expired. Pushes still treat a failed upload as a warning. GitHub runs scheduled workflows from `main`'s copy of `build.yml`, so a change to the schedule takes effect with the next release, and it pauses them after 60 days without activity in the repo (re-enable under **Actions**).
+**Keeping previews valid:** the workflow also runs on a schedule, every 5 days (`17 9 */5 * *`, UTC), and rebuilds and re-uploads the test builds from the tip of `dev`, so the page always has codes that haven't expired, even when nobody is pushing. A scheduled run fails (`preview-check` job, after the site is redeployed with whatever it has) when a preview didn't upload or the secrets are missing, so GitHub emails the owner. That's the early warning that the login has expired. Pushes still treat a failed upload as a warning. GitHub runs scheduled workflows from `main`'s copy of `build.yml` and `tools/requirements.txt`, on `dev`'s faces, so a change to the workflow takes effect with the next release (and `tools/make_dev_variant.py` on `dev` has to work with `main`'s workflow), and it pauses them after 60 days without activity in the repo (re-enable under **Actions**).
 
 Security: treat the token like a password, and never paste it into a chat or a sandbox. The decoded values are masked in logs (`::add-mask::`), and the login file exists only on the job's throwaway runner. Never print the Zepp app's log anywhere public (it holds every app's stored settings), and never run `zeus bridge` in CI: once connected, it streams that log.
 
@@ -281,3 +287,14 @@ Each face has its own `appId`. Sextant (1131924) and Twisted Sextant (1131925) u
 - **Reusable code** goes in `lib/` or `tools/`, which are MIT.
 - **Face-specific artwork, layout and code** goes in `faces/<face>/`, which is CC BY-NC-SA 4.0.
 - **Each face keeps its own `LICENSE`.** See the root `LICENSE`.
+
+## Upstream
+
+Reviewed at each full review (`docs/audits.md`); what was last looked at:
+
+| Project | Last reviewed | Where to check |
+| --- | --- | --- |
+| Zeus CLI | 1.9.3 (pinned in `build.yml`) | `npm view @zeppos/zeus-cli time` |
+| Zepp OS typings | `@zeppos/device-types` 4.0.0 | `npm view @zeppos/device-types version` |
+| Zepp's device list | December 2026: the Balance 3 is on API level 4.4 | [device list](https://docs.zepp.com/docs/reference/related-resources/device-list/) |
+| Emulator images | the Balance 2 is the closest to the Balance 3 | `upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json` (`zepp-devkit emu setup` reads it) |

@@ -3,8 +3,9 @@
 
   python3 tools/new_face.py <new-name> [--from sextant] [--title "Display Name"]
 
-Copies the face's code, design generator and scenarios (not its screenshots),
-gives it a fresh appId and name, then you change design/config.py and the code.
+Copies the face's code, design generator and scenarios (not its README, docs or
+screenshots, which describe the other face), gives it a fresh appId and name, then you
+change design/config.py and the code.
 """
 import argparse
 import json
@@ -22,7 +23,7 @@ a = ap.parse_args()
 src, dst = REPO / "faces" / a.src, REPO / "faces" / a.name
 if dst.exists():
     raise SystemExit(f"{dst} already exists")
-shutil.copytree(src, dst, ignore=shutil.ignore_patterns("screenshots", "__pycache__", "install-qr.png"))
+shutil.copytree(src, dst, ignore=shutil.ignore_patterns("screenshots", "__pycache__", "docs", "README.md", "dist"))
 title = a.title or a.name.replace("-", " ").title()
 app = json.loads((dst / "app.json").read_text())
 used = {json.loads(p.read_text())["app"]["appId"] for p in (REPO / "faces").glob("*/app.json")}
@@ -43,9 +44,8 @@ The version here must match `version.name` in `app.json`; bumping it publishes a
 
 ## [Unreleased]
 
-## [0.1.0] - YYYY-MM-DD
-
 ### Added
+
 - First release.
 """)
 # the face's licence names the face and its directory

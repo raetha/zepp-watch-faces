@@ -22,7 +22,7 @@ What's already in place, what's left, and the store-facing text for each face. T
 
 ## Left to do (needs the Zepp developer account)
 
-1. **App IDs:** both faces are registered in the [Zepp Console](https://console.zepp.com/): Sextant 1131924, Twisted Sextant 1131925, set in each `app.json`. DEV test builds take that ID + 1,000,000 automatically. The store checks that the package's `appId` matches the listing; the 1.0.0 releases carry these IDs, so their `.zab` files are ready to upload.
+1. **App IDs:** both faces are registered in the [Zepp Console](https://console.zepp.com/): Sextant 1131924, Twisted Sextant 1131925, set in each `app.json`. The store checks that the package's `appId` matches the listing, and every release carries it. DEV test builds use separate registered apps (`docs/development.md` → "App IDs"); never upload one of those to the store.
 2. **Choose the countries or regions**, the category, and the supported devices (the console detects them from the package).
 3. **Bump the version and release** (`docs/development.md` → "Branches and releases"), then upload the release's `.zab` with the text below and the previews.
 4. **Paid listings:** Zepp only accepts paid watch faces from certified corporate developers in mainland China ([paid apps FAQ](https://docs.zepp.com/docs/guides/faq/paid-app/)), so the Console offers everyone else free listings only. A paid version wouldn't need a different app ID.

@@ -54,7 +54,18 @@
        }
       }
      ]
-    }
+    },
+    "forecastData": {
+     "count": 1,
+     "data": [
+      {
+       "high": 21,
+       "low": 12,
+       "index": 3
+      }
+     ]
+    },
+    "cityName": "Beijing"
    }
   },
   "STAND": {
