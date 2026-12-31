@@ -35,41 +35,14 @@ jobs:
           zepp-devkit emu start || { tail -c 3000 tools/.emu/serial.log | tr -d '\000'; pgrep -a qemu; exit 1; }
           zepp-devkit emu enable-aod
           zepp-devkit emu save-base
-      - name: What the firmware's sensors and launcher really give
+      - name: The README's "other complications" picture
         env:
           FACE: ${{ matrix.face }}
         run: |
-          cat > /tmp/probe.py <<'P'
-          from pathlib import Path
-          p = Path("faces/sextant/watchface/sextant.js"); s = p.read_text()
-          a = "    /** True in the always-on screen's instance of the face. */"
-          assert a in s
-          s = s.replace(a, """    probe(tag) {
-                const say = (k, f) => { let v; try { v = f(); v = JSON.stringify(v); } catch (e) { v = 'THROWS ' + e; } console.log('PROBE ' + tag + ' ' + k + ' = ' + String(v).slice(0, 600)); };
-                const all = { STEP: ['getCurrent', 'getTarget'], HEART: ['getLast', 'getResting'], DISTANCE: ['getCurrent'], CALORIE: ['getCurrent', 'getTarget'], PAI: ['getTotal', 'getToday'],
-                  STAND: ['getCurrent', 'getTarget'], FAT_BURNING: ['getCurrent', 'getTarget'], SPO2: ['getCurrent'], STRESS: ['getCurrent'], BODY_TEMP: ['getCurrent'], SLEEP: ['getInfo'],
-                  WORKOUT: ['getStatus'], BAROMETER: ['getAltitude', 'getAirPressure'], COMPASS: ['getDirectionAngle', 'getDirection'], BATTERY: ['getCurrent'] };
-                Object.keys(all).forEach((n) => { say(n + ' constructed', () => !!this.sensor(n)); all[n].forEach((m) => say(n + '.' + m, () => this.sensor(n)[m]())); });
-                this.dyn && this.dyn.slots.forEach((sl) => say('slot ' + sl.id, () => sl.shown));
-              },
-
-          """.replace("\n          ", "\n") + a, 1)
-          s = s.replace("      this.subscribe();\n      this.applyTheme(true);", "      this.subscribe();\n      this.probe('build');\n      this.applyTheme(true);", 1)
-          s = s.replace("      const onMinute = () => {", "      const onMinute = () => {\n        this.probe('minute');", 1)
-          assert s.count("this.probe(") == 2
-          p.write_text(s)
-          P
-          python3 /tmp/probe.py
-          export SEXTANT_OVERRIDES='{"DEFAULT_SLOTS": ["spo2", "bodytemp", "stress", "steps", "stand", "weather"]}'
-          python3 "faces/$FACE/design/generate.py"
-          node --check --input-type=module < faces/sextant/watchface/sextant.js
-          zepp-devkit emu reset; zepp-devkit emu start --time 2026-10-15T10:08:00
-          zepp-devkit emu install "$FACE"
-          zepp-devkit emu set spo2=93 stress=41 walkstep=5000; sleep 70
-          zepp-devkit emu set spo2=91 stress=44 walkstep=5100; sleep 70
-          mkdir -p shots; zepp-devkit emu shot shots/probe.png
-          tail -c 0 tools/.emu/serial.log; wc -l tools/.emu/serial.log; echo TAPPED; zepp-devkit emu tap 111 100; sleep 3; tr -d '\000' < tools/.emu/serial.log | tail -25 | cut -c1-260; zepp-devkit emu shot shots/tap_spo2.png
-          tr -d '\000' < tools/.emu/serial.log | grep -aE "PROBE|launchApp|amFind|JS_ERR|TypeError|ReferenceError" | cut -c1-700 | tail -80
+          node tools/emu/screenshots.mjs "$FACE" --run 2
+          for p in faces/$FACE/screenshots/alt.png; do base64 -w 4000 "$p" | sed "s|^|FILE $p |"; done
+          mkdir -p shots; cp "faces/$FACE/screenshots/alt.png" shots/alt.png
+          tr -d '\000' < tools/.emu/serial.log | grep -aE "TypeError|ReferenceError|JS_ERR" | head || true
       - name: Pictures
         if: always()
         run: |
