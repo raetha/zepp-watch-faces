@@ -14,7 +14,7 @@ All notable changes to the Twisted Sextant watch face. Format: Keep a Changelog;
 - Body temperature shows. It always read "--".
 - Blood oxygen shows the newest reading, whether the watch took it by itself or you did. It stayed on the last one taken by hand.
 - Tapping blood oxygen opens its app.
-- Training load and recovery time show "--" until there's a workout to go by, not 0.
+- Training load and recovery time show "--" when the watch has no figure for them, not 0.
 - Night mode where the sun sets after midnight (the far north in summer): the face stayed red all day, and the sunrise/sunset complication showed the wrong one.
 - Heart rate shows each new measurement straight away wherever it is. With resting heart rate in a slot before it, it could be up to a minute behind.
 - A distance just under 10 km or miles shows as "10.0", not "10.00".

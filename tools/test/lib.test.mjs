@@ -96,7 +96,7 @@ test('body temperature comes from the firmware\'s `value`, or else from the day 
 
 test('training load and recovery tell no data from zero', () => {
   for (const [id, field] of [['trainload', 'trainingLoad'], ['recovery', 'fullRecoveryTime']]) {
-    assert.equal(read(id, { getStatus: () => ({}) }), '--');   // what the firmware returns before any workout
+    assert.equal(read(id, { getStatus: () => ({}) }), '--');   // what the firmware returns without any
     assert.equal(read(id, { getStatus: () => ({ [field]: 0 }) }), '0');
   }
 });
