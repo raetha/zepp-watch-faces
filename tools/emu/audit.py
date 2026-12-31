@@ -3,7 +3,8 @@
 
   python3 tools/emu/audit.py faces/sextant shot.png
 
-For each complication: the icon drawing's and the value's horizontal centre relative to
+First the share of the round screen that's lit; for an always-on shot (*_aod.png) that's all,
+and Zepp wants at most 10% there. Then, for each complication: the icon drawing's and the value's horizontal centre relative to
 the slot centre, and the visible gap between them. Then the battery block, the date stack,
 the status-icon row and the condition text. Pixel threshold based, so +-1px is noise.
 """
@@ -18,6 +19,11 @@ src = (face / "watchface" / "layout.generated.js").read_text()
 L = json.loads(src[src.index("{"):src.rindex("}") + 1])
 rgb = np.array(Image.open(shot).convert("RGB")).astype(int)
 lum = rgb.mean(axis=2)
+yy, xx = np.mgrid[:lum.shape[0], :lum.shape[1]]
+disc = np.hypot(xx - lum.shape[1] / 2 + 0.5, yy - lum.shape[0] / 2 + 0.5) <= lum.shape[0] / 2
+print(f"lit      {(rgb.max(axis=2) > 0)[disc].mean():.1%} of the screen")
+if shot.endswith("_aod.png"):
+    sys.exit()
 
 
 def ink(x0, y0, x1, y1, thr=50, white=False):

@@ -16,6 +16,7 @@ import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { runFace } from './harness.mjs';
 
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 const args = process.argv.slice(2);
@@ -35,16 +36,15 @@ for (const face of faces) {
     const name = path.basename(file, '.json');
     const scenarioPath = path.join(scenDir, file);
     const scenario = JSON.parse(fs.readFileSync(scenarioPath, 'utf8'));
-    let dumpText;
+    let dump;
     try {
-      dumpText = execFileSync('node', [path.join(REPO, 'tools/harness/harness.mjs'), faceDir, scenarioPath],
-        { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
+      const { errors, widgets } = await runFace(faceDir, scenario);
+      dump = { errors, widgets };
     } catch (e) {
-      console.error(`✗ ${face}/${name}: harness failed\n${e.stderr || e.message}`);
+      console.error(`✗ ${face}/${name}: ${e.stack}`);
       failed++;
       continue;
     }
-    const dump = JSON.parse(dumpText);
     const bg = dump.widgets.find((w) => w.type === 'IMG' && /^bg\//.test(w.props.src || ''));
     const aodTime = dump.widgets.find((w) => /aod\/time_/.test(JSON.stringify(w.props)));
     const theme = scenario.aod
@@ -59,7 +59,7 @@ for (const face of faces) {
       if (normal.length) problems.push(`always-on copy created ${normal.length} normal-screen widgets`);
     }
     const dumpPath = path.join(out, `${name}.json`);
-    fs.writeFileSync(dumpPath, dumpText);
+    fs.writeFileSync(dumpPath, JSON.stringify(dump, null, 1));
     if (problems.length) {
       console.error(`✗ ${face}/${name}: ${problems.join('; ')}`);
       failed++;

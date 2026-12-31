@@ -27,7 +27,7 @@ WATCH_CHARSET = (
 def build_fonts():
     BUILD.mkdir(parents=True, exist_ok=True)
     if not TEXT_FONT.exists():
-        f = TTFont(FONT_DIR / "RobotoCondensed[wght].ttf")
+        f = TTFont(FONT_DIR / "RobotoCondensed[wght].ttf", recalcTimestamp=False)   # same bytes on every build
         instantiateVariableFont(f, {"wght": 400}).save(TEXT_FONT)
 
 
@@ -37,7 +37,7 @@ def write_watch_font(dest: Path):
     opts.layout_features = ["kern", "liga", "tnum"]
     opts.name_IDs = ["*"]
     opts.notdef_outline = True
-    font = TTFont(TEXT_FONT, recalcTimestamp=False)   # same bytes on every build
+    font = TTFont(TEXT_FONT, recalcTimestamp=False)
     sub = ft_subset.Subsetter(opts)
     sub.populate(text=WATCH_CHARSET)
     sub.subset(font)

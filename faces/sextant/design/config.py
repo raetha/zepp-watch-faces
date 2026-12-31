@@ -3,7 +3,9 @@
 Everything the asset generator and the watch-face layout share lives here, so
 the PNG assets and the generated JS layout can never drift apart.
 """
+import json
 import math
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]          # faces/sextant
@@ -11,8 +13,7 @@ REPO = ROOT.parents[1]
 FONT_DIR = REPO / "fonts"
 # A face built from Sextant's generator (Twisted Sextant) sets SEXTANT_FACE_DIR to write
 # its own assets and layout; its design/variant.json holds its overrides.
-import os as _os0
-OUT_FACE = Path(_os0.environ["SEXTANT_FACE_DIR"]) if _os0.environ.get("SEXTANT_FACE_DIR") else ROOT
+OUT_FACE = Path(os.environ["SEXTANT_FACE_DIR"]) if os.environ.get("SEXTANT_FACE_DIR") else ROOT
 ASSET_DIR = OUT_FACE / "assets" / "common.r"
 LAYOUT_JS = OUT_FACE / "watchface" / "layout.generated.js"
 
@@ -22,13 +23,11 @@ C = W / 2
 
 # ----------------------------------------------------------------------------- centre band
 BAND_T, BAND_B = 160, 320                 # flat top / bottom edge of the band: exactly 1/3 of the height
-BAND_IN = (BAND_T + 1, BAND_B - 1)         # inner edges of the 2px edge lines
-MID = (BAND_T + BAND_B) / 2
 BEND = (108, 372)                         # band edges are flat between these x, then flare
 BAND_FLARE_SLOPE = math.tan(math.radians(10.85))   # flare solved so all six gauges are equal (19 ticks)
 
 # separators inside the band (flared, same slope as the panel dividers)
-SEP_X = (100, 380)                        # moved out from the band bend to give the time more room
+SEP_X = (100, 380)                        # just outside the band's bends, to give the time room
 SEP_INSET = 16                            # from band edge to separator end
 SEP_FLARE_RUN = 30                        # vertical extent of each flared end
 
@@ -36,7 +35,7 @@ SEP_FLARE_RUN = 30                        # vertical extent of each flared end
 DIV_X = (186, 294)                        # vertical part of the dividers
 ELBOW_Y = 110                             # complication layout reference (corner value tops sit here)
 RIM_ANGLE = 248.5                         # top-left divider heads for this rim angle (PIL deg): centred
-                                          #   in the gap between the gauges' end ticks (was 248.12)
+                                          #   in the gap between the gauges' end ticks
 DIV_START_GAP = 12                        # dividers stop this far from the band edge
 
 # ----------------------------------------------------------------------------- outer ring
@@ -44,7 +43,7 @@ RING_R = 233                              # outer edge of the gauge ticks
 TICK_MINOR, TICK_MAJOR = 6, 10            # tick lengths (inward from RING_R)
 TICK_STEP = 2                             # degrees between ticks
 TICK_MAJOR_EVERY = 10                     # a long tick every N degrees
-SEG_GAP = 3.25                            # degrees of empty ring at each end of a gauge (was 6.5)
+SEG_GAP = 3.25                            # degrees of empty ring at each end of a gauge
 GAUGE_TRACK_R = 230                       # radius used to find where edges meet the ring
 
 # ----------------------------------------------------------------------------- glances
@@ -205,13 +204,11 @@ WEATHER = [
 # ----------------------------------------------------------------------------- overrides
 # SEXTANT_OVERRIDES='{"VALUE_PX": 42}' python3 design/generate.py
 # builds a variant without editing this file (used for side-by-side mock-ups).
-import json as _json
-import os as _os
-for _k, _v in _json.loads(_os.environ.get("SEXTANT_OVERRIDES", "{}")).items():
+for _k, _v in json.loads(os.environ.get("SEXTANT_OVERRIDES", "{}")).items():
     if _k not in globals():
         raise KeyError(f"unknown override {_k}")
     globals()[_k] = _v
 # derived values follow any overridden band edges
-BAND_IN = (BAND_T + 1, BAND_B - 1)
+BAND_IN = (BAND_T + 1, BAND_B - 1)         # inner edges of the 2px edge lines
 MID = (BAND_T + BAND_B) / 2
 

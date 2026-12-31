@@ -121,8 +121,9 @@ export function sextantFace(L) {
     /** The compass only runs while a slot shows it and the face is on screen. */
     compassOn(on) {
       if (this.settings.slots.indexOf('compass') < 0) return;
-      // the always-on screen builds the face too, but never shows the compass
-      if (on && this.isAod()) return;
+      // the always-on screen builds the face too, but never shows the compass: its copy
+      // leaves the compass to the normal screen's
+      if (this.isAod()) return;
       const c = this.sensor('COMPASS');
       if (!c) return;
       try {
@@ -163,8 +164,6 @@ export function sextantFace(L) {
       // at most one refresh a second (the compass and barometer report often)
       let last = 0;
       const onChange = () => {
-        // the always-on screen shows only the time, date and battery: the minute tick is enough
-        if (this.isAod()) return;
         const t = Date.now();
         if (t - last < 1000) return;
         last = t;
@@ -176,6 +175,10 @@ export function sextantFace(L) {
         subs.push(() => this.timeSensor.offPerMinute && this.timeSensor.offPerMinute(onMinute));
       }
 
+      this.unsubscribe = () => subs.forEach((f) => f());
+      // the always-on screen shows only the time, date and battery: the minute tick is enough
+      if (this.isAod()) return;
+
       const watched = new Set(['BATTERY']);
       this.settings.slots.forEach((id) => {
         const def = SENSOR_METRICS[id];
@@ -184,14 +187,12 @@ export function sextantFace(L) {
       watched.forEach((name) => {
         const s = this.sensor(name);
         if (!s) return;
-        const def = this.settings.slots.map((id) => SENSOR_METRICS[id]).find((d) => d && d.sensor === name);
         // heart rate reports its last measurement; the others report changes
-        const [on, off] = def && def.event === 'LAST' ? ['onLastChange', 'offLastChange'] : ['onChange', 'offChange'];
+        const [on, off] = name === 'HEART' ? ['onLastChange', 'offLastChange'] : ['onChange', 'offChange'];
         if (typeof s[on] !== 'function') return;
         s[on](onChange);
         subs.push(() => typeof s[off] === 'function' && s[off](onChange));
       });
-      this.unsubscribe = () => subs.forEach((f) => f());
     },
 
     // ---------------------------------------------------------------- editor
@@ -300,6 +301,13 @@ export function sextantFace(L) {
       });
     },
 
+    /** Set a widget's text or image, skipping the redraw when it already shows it. */
+    show(widget, prop, value) {
+      if (widget.shown === value) return;
+      widget.shown = value;
+      widget.setProperty(prop, value);
+    },
+
     setBatteryFill(widget, box, level, color) {
       if (!widget) return;
       // whole pixels, rounded, so 100% is the full bar and anything above 0% shows at least 1px
@@ -375,7 +383,7 @@ export function sextantFace(L) {
         };
         slot.iconDir = `icons/${theme}`;
         if (bound && bound.levelIcon) {
-          // weather: the firmware picks the current condition's icon (no API level 1 property)
+          // weather: the firmware picks the current condition's icon (face code can't read it)
           slot.icon = this.w(hmUI.widget.IMG_LEVEL, {
             x: px_(iconAt.x), y: px_(iconAt.y),
             image_array: L.weather_desc.map((_, k) => `icons/${theme}/${bound.levelIcon}_${k}.png`),
@@ -513,19 +521,19 @@ export function sextantFace(L) {
       const month = MONTHS[((time.month || 1) - 1 + 12) % 12];
       const day = String(time.day || 1);
       [[dyn.dow, dyn.aodDow, dow], [dyn.day, dyn.aodDay, day], [dyn.month, dyn.aodMonth, month]].forEach(([a, b, v]) => {
-        if (a) a.setProperty(hmUI.prop.TEXT, v);
-        b.setProperty(hmUI.prop.TEXT, v);
+        if (a) this.show(a, hmUI.prop.TEXT, v);
+        this.show(b, hmUI.prop.TEXT, v);
       });
 
       // battery
       const level = this.batterySensor ? this.batterySensor.getCurrent() || 0 : 0;
       const band = level > 40 ? 'high' : level > 20 ? 'mid' : 'low';
       if (dyn.batteryIcon) {
-        dyn.batteryIcon.setProperty(hmUI.prop.SRC, `battery/${theme}/${band}.png`);
-        dyn.battery.setProperty(hmUI.prop.TEXT, `${level}%`);
+        this.show(dyn.batteryIcon, hmUI.prop.SRC, `battery/${theme}/${band}.png`);
+        this.show(dyn.battery, hmUI.prop.TEXT, `${level}%`);
         this.setBatteryFill(dyn.batteryFill, L.battery.fill, level, L.colors[theme].battery[band]);
       }
-      dyn.aodBattery.setProperty(hmUI.prop.TEXT, `${level}%`);
+      this.show(dyn.aodBattery, hmUI.prop.TEXT, `${level}%`);
       this.setBatteryFill(dyn.aodBatteryFill, L.aod.battery.fill, level, L.colors[theme].aod_text);
 
       // complications (the always-on screen shows none)

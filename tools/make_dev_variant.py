@@ -8,7 +8,11 @@ ID + 1,000,000, which installs from our own .zpk but never shows up under the Ze
 Developer Mode. The copy sits next to the original, so relative imports of ../../../lib
 keep working.
 
-  python3 tools/make_dev_variant.py <face> <build-number> [<short-sha>]
+  python3 tools/make_dev_variant.py <face> <build-number> [<short-sha> [<version>]]
+
+The build number is the version code, which has to rise with every build (CI passes the run
+number); the version is `zepp-devkit dev-version`'s, X.Y.Z-dev.N. Scheduled runs use main's
+workflow and devkit with dev's copy of this script, so it has to work for both.
 """
 import json
 import sys
@@ -26,10 +30,11 @@ DEV_APPID_OFFSET = 1_000_000          # fallback only, for faces without a regis
 
 face, build = sys.argv[1], int(sys.argv[2])
 sha = sys.argv[3] if len(sys.argv) > 3 else ""
+version = {"version": sys.argv[4]} if len(sys.argv) > 4 else {}   # without one, X.Y.Z-dev.<build>
 src = REPO / "faces" / face
 app_id = DEV_APPIDS.get(face)
 if app_id is None:
     app_id = json.loads((src / "app.json").read_text())["app"]["appId"] + DEV_APPID_OFFSET
     print(f"{face}: no registered DEV app ID in DEV_APPIDS, using release ID + {DEV_APPID_OFFSET:,}")
-meta = make_variant(src, REPO / "faces" / f"{face}-dev", app_id, build, sha, ignore=["screenshots"])
+meta = make_variant(src, REPO / "faces" / f"{face}-dev", app_id, build, sha, ignore=["screenshots"], **version)
 print(f"faces/{face}-dev: {meta['appName']} {meta['version']['name']} (appId {meta['appId']})")

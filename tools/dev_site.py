@@ -1,31 +1,34 @@
 #!/usr/bin/env python3
 """Add the unlisted test-build page to the Pages site.
 
-Expects site/dev/<face>/<face>.zpk (fresh test builds). For a face with a Zepp preview
+Expects site/dev/<face>/<face>.zpk (fresh test builds) and site/dev/builds.json: {"sha": the
+commit they're from, "builds": {face: version}}. It's published with the page, so the next run
+can tell what changed since and which number comes next. For a face with a Zepp preview
 upload (zepp-devkit preview: preview-qr.png and preview-expires.txt), the page shows that
 QR code only: it's the only install the Zepp app lists under Developer Mode. Previews
 expire after 7 days and each push makes a new one. Without one (no ZEPP_* secrets, or a
 failed upload), it falls back to a QR code for our own .zpk. Writes site/dev/index.html,
 which is not linked from the main site and is marked noindex.
 
-  python3 tools/dev_site.py site <short-sha> <build-number>
+  python3 tools/dev_site.py site
 """
 import html
 import json
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-import qrcode
+
+from zepp_devkit.qr import make as make_qr
 
 REPO = Path(__file__).resolve().parents[1]
 PAGES = "raetha.github.io/zepp-watch-faces"
-site, sha, build = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
+site = Path(sys.argv[1])
 dev = site / "dev"
+state = json.loads((dev / "builds.json").read_text())
+sha = state["sha"][:7]
 cards = []
-for face_dir in sorted((dev).iterdir()) if dev.exists() else []:
-    face = face_dir.name
-    if not (face_dir / f"{face}.zpk").exists():
-        continue
+for face, version in sorted(state["builds"].items()):
+    face_dir = dev / face
     meta = json.loads((REPO / "faces" / face / "app.json").read_text())["app"]
     name = html.escape(meta["appName"])
     if (face_dir / "preview-qr.png").exists():
@@ -36,16 +39,13 @@ Installs {name} DEV and lists it under Developer Mode. Expires {expires}; each p
     else:
         # no preview upload (no ZEPP_* secrets, or a failed upload): our own package
         url = f"zpkd1://{PAGES}/dev/{face}/{face}.zpk"
-        qr = qrcode.QRCode(error_correction=qrcode.constants.ERROR_CORRECT_M, box_size=10, border=3)
-        qr.add_data(url)
-        qr.make(fit=True)
-        qr.make_image(fill_color="#14223A", back_color="white").save(face_dir / "install-qr.png")
+        make_qr(face_dir / "install-qr.png", url)
         body = f'''<p class="note">No Zepp preview this build: this code installs the face, but the Zepp app
 doesn't list it under Developer Mode. In the Zepp app: Profile → your watch → Developer Mode → + → Scan.</p>
 <img class="qr" src="{face}/install-qr.png" alt="QR code for the {html.escape(face)} test build">
 <p><a href="{face}/{face}.zpk">{face}.zpk</a></p>'''
     cards.append(f'''<section><h2>{name} DEV</h2>
-<p>based on {html.escape(meta["version"]["name"])} · build {html.escape(build)} · {html.escape(sha)}</p>
+<p>{html.escape(version)}</p>
 {body}</section>''')
 stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
 (dev / "index.html").write_text(f'''<!doctype html>

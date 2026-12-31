@@ -12,135 +12,116 @@ export const LAYOUT = {
             "s": 335,
             "e": 336,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 333,
             "e": 334,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 331,
             "e": 332,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 329,
             "e": 330,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 327,
             "e": 328,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 325,
             "e": 326,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 323,
             "e": 324,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 321,
             "e": 322,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 319,
             "e": 320,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 317,
             "e": 318,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 311,
             "e": 312,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 309,
             "e": 310,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 307,
             "e": 308,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 305,
             "e": 306,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 303,
             "e": 304,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 301,
             "e": 302,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 299,
             "e": 300,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 297,
             "e": 298,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           }
         ],
         "marker": {
           "k": 5,
           "x": 70,
           "y": 73,
-          "after": 10,
-          "base": "brass"
+          "after": 10
         }
       },
       {
@@ -149,135 +130,116 @@ export const LAYOUT = {
             "s": 24,
             "e": 25,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 26,
             "e": 27,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 28,
             "e": 29,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 30,
             "e": 31,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 32,
             "e": 33,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 34,
             "e": 35,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 36,
             "e": 37,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 38,
             "e": 39,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 40,
             "e": 41,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 42,
             "e": 43,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 48,
             "e": 49,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 50,
             "e": 51,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 52,
             "e": 53,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 54,
             "e": 55,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 56,
             "e": 57,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 58,
             "e": 59,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 60,
             "e": 61,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 62,
             "e": 63,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           }
         ],
         "marker": {
           "k": 1,
           "x": 394,
           "y": 73,
-          "after": 10,
-          "base": "brass"
+          "after": 10
         }
       },
       {
@@ -286,135 +248,116 @@ export const LAYOUT = {
             "s": 204,
             "e": 205,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 206,
             "e": 207,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 208,
             "e": 209,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 210,
             "e": 211,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 212,
             "e": 213,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 214,
             "e": 215,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 216,
             "e": 217,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 218,
             "e": 219,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 220,
             "e": 221,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 222,
             "e": 223,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 228,
             "e": 229,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 230,
             "e": 231,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 232,
             "e": 233,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 234,
             "e": 235,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 236,
             "e": 237,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 238,
             "e": 239,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 240,
             "e": 241,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 242,
             "e": 243,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           }
         ],
         "marker": {
           "k": 4,
           "x": 70,
           "y": 391,
-          "after": 10,
-          "base": "brass"
+          "after": 10
         }
       },
       {
@@ -423,135 +366,116 @@ export const LAYOUT = {
             "s": 198,
             "e": 199,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 196,
             "e": 197,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 194,
             "e": 195,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 192,
             "e": 193,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 190,
             "e": 191,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 188,
             "e": 189,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 186,
             "e": 187,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 184,
             "e": 185,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 182,
             "e": 183,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 177,
             "e": 178,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 175,
             "e": 176,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 173,
             "e": 174,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 171,
             "e": 172,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 169,
             "e": 170,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 167,
             "e": 168,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 165,
             "e": 166,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 163,
             "e": 164,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 161,
             "e": 162,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           }
         ],
         "marker": {
           "k": 3,
           "x": 232,
           "y": 459,
-          "after": 9,
-          "base": "brass"
+          "after": 9
         }
       },
       {
@@ -560,135 +484,116 @@ export const LAYOUT = {
             "s": 155,
             "e": 156,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 153,
             "e": 154,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 151,
             "e": 152,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 149,
             "e": 150,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 147,
             "e": 148,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 145,
             "e": 146,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 143,
             "e": 144,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 141,
             "e": 142,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 139,
             "e": 140,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 137,
             "e": 138,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 131,
             "e": 132,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 129,
             "e": 130,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 127,
             "e": 128,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 125,
             "e": 126,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 123,
             "e": 124,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 121,
             "e": 122,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 119,
             "e": 120,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 117,
             "e": 118,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           }
         ],
         "marker": {
           "k": 2,
           "x": 394,
           "y": 391,
-          "after": 10,
-          "base": "brass"
+          "after": 10
         }
       },
       {
@@ -697,135 +602,116 @@ export const LAYOUT = {
             "s": 18,
             "e": 19,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 16,
             "e": 17,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 14,
             "e": 15,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 12,
             "e": 13,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 10,
             "e": 11,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 8,
             "e": 9,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 6,
             "e": 7,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 4,
             "e": 5,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 2,
             "e": 3,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 357,
             "e": 358,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 355,
             "e": 356,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 353,
             "e": 354,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 351,
             "e": 352,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 349,
             "e": 350,
             "len": 10,
-            "r_center": 228.0,
-            "r_outer": 233
+            "r_center": 228.0
           },
           {
             "s": 347,
             "e": 348,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 345,
             "e": 346,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 343,
             "e": 344,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           },
           {
             "s": 341,
             "e": 342,
             "len": 6,
-            "r_center": 230.0,
-            "r_outer": 233
+            "r_center": 230.0
           }
         ],
         "marker": {
           "k": 0,
           "x": 232,
           "y": 5,
-          "after": 9,
-          "base": "brass"
+          "after": 9
         }
       }
     ]
@@ -842,7 +728,6 @@ export const LAYOUT = {
       "src": "b"
     }
   ],
-  "_notes_rim_gap": 5.7,
   "slots": [
     {
       "cx": 123.2,
@@ -1144,18 +1029,7 @@ export const LAYOUT = {
     "hour_x": 109,
     "minute_x": 251,
     "colon_x": 229,
-    "y": 193,
-    "cell_w": 60,
-    "cell_h": 95,
-    "gap_side": 12.0,
-    "gap_vertical": 9.2
-  },
-  "desc": {
-    "x": 110.0,
-    "y": 285,
-    "w": 260,
-    "h": 34,
-    "size": 22
+    "y": 193
   },
   "desc_img": {
     "x": 110,
@@ -1794,13 +1668,5 @@ export const LAYOUT = {
     "SHOWERS",
     "CLEAR"
   ],
-  "font": "fonts/RobotoCondensed-Regular.ttf",
-  "_notes": {
-    "side_value_x": 123.2,
-    "width_99999": 102.0,
-    "gap_99999_to_divider": 10.8,
-    "time_px": 121,
-    "time_gap_side": 12.0,
-    "time_gap_vertical": 9.2
-  }
+  "font": "fonts/RobotoCondensed-Regular.ttf"
 };
