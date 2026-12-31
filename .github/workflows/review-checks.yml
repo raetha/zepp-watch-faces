@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        face: [sextant]
+        face: [sextant, twisted-sextant]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -46,17 +46,11 @@ jobs:
           assert a in s
           s = s.replace(a, """    probe(tag) {
                 const say = (k, f) => { let v; try { v = f(); v = JSON.stringify(v); } catch (e) { v = 'THROWS ' + e; } console.log('PROBE ' + tag + ' ' + k + ' = ' + String(v).slice(0, 600)); };
-                const b = this.sensor('BODY_TEMP'), o = this.sensor('SPO2'), st = this.sensor('STRESS');
-                say('body', () => b.getCurrent());
-                say('bodyToday', () => { const t = b.getToday(); return { n: t.length, head: t.slice(0, 5), valid: t.filter((x) => x > -1000).slice(-5) }; });
-                say('spo2', () => o.getCurrent());
-                say('spo2LastDay', () => o.getLastDay());
-                say('spo2Few24', () => { const t = o.getLastFewHour(24); return { n: t.length, head: t.slice(0, 3), tail: t.slice(-3) }; });
-                say('spo2Few1', () => { const t = o.getLastFewHour(1); return { n: t.length, tail: t.slice(-3) }; });
-                say('stress', () => st.getCurrent());
-                say('now', () => Date.now());
-                say('dataTypes', () => Object.keys(hmUI.data_type).filter((k) => /SPO|TEMP|STRESS|BODY/.test(k)));
-                say('apps', () => Object.keys(router).filter((k) => /SPO2|THERMO|HR$|PRESSURE|READI|SLEEP/.test(k)).map((k) => k + ':' + router[k]));
+                const all = { STEP: ['getCurrent', 'getTarget'], HEART: ['getLast', 'getResting'], DISTANCE: ['getCurrent'], CALORIE: ['getCurrent', 'getTarget'], PAI: ['getTotal', 'getToday'],
+                  STAND: ['getCurrent', 'getTarget'], FAT_BURNING: ['getCurrent', 'getTarget'], SPO2: ['getCurrent'], STRESS: ['getCurrent'], BODY_TEMP: ['getCurrent'], SLEEP: ['getInfo'],
+                  WORKOUT: ['getStatus'], BAROMETER: ['getAltitude', 'getAirPressure'], COMPASS: ['getDirectionAngle', 'getDirection'], BATTERY: ['getCurrent'] };
+                Object.keys(all).forEach((n) => { say(n + ' constructed', () => !!this.sensor(n)); all[n].forEach((m) => say(n + '.' + m, () => this.sensor(n)[m]())); });
+                this.dyn && this.dyn.slots.forEach((sl) => say('slot ' + sl.id, () => sl.shown));
               },
 
           """.replace("\n          ", "\n") + a, 1)
@@ -74,7 +68,7 @@ jobs:
           zepp-devkit emu set spo2=93 stress=41 walkstep=5000; sleep 70
           zepp-devkit emu set spo2=91 stress=44 walkstep=5100; sleep 70
           mkdir -p shots; zepp-devkit emu shot shots/probe.png
-          zepp-devkit emu tap 111 100; sleep 3; zepp-devkit emu shot shots/tap_spo2.png
+          tail -c 0 tools/.emu/serial.log; wc -l tools/.emu/serial.log; echo TAPPED; zepp-devkit emu tap 111 100; sleep 3; tr -d '\000' < tools/.emu/serial.log | tail -25 | cut -c1-260; zepp-devkit emu shot shots/tap_spo2.png
           tr -d '\000' < tools/.emu/serial.log | grep -aE "PROBE|launchApp|amFind|JS_ERR|TypeError|ReferenceError" | cut -c1-700 | tail -80
       - name: Pictures
         if: always()
