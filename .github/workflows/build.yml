@@ -13,9 +13,10 @@ name: Build and publish
 # face, plus the unlisted test-build page https://raetha.github.io/zepp-watch-faces/dev/. With
 # the ZEPP_* secrets, each test build is also uploaded with `zeus preview`, so it shows up
 # under the Zepp app's Developer Mode.
-# Every 5 days (schedule, which runs main's copy of this file): rebuilds and re-uploads the
-# test builds, so the preview QR codes (valid 7 days) never lapse; a preview that fails to
-# upload then fails the run, which is how an expired Zepp login gets noticed.
+# Every 3 days (schedule, which runs main's copy of this file): rebuilds and re-uploads the
+# test builds even when nothing changed, so the preview QR codes (valid 7 days) never lapse,
+# also when one refresh fails; a preview that fails to upload then fails the run, which is how
+# an expired Zepp login gets noticed. The same run keeps GitHub from pausing the schedule.
 
 on:
   push:
@@ -23,7 +24,7 @@ on:
   pull_request:
   workflow_dispatch:      # manual run: rebuild the install site from existing releases
   schedule:
-    - cron: "17 9 */5 * *"  # refresh the test builds' Zepp previews before they expire (7 days)
+    - cron: "17 9 */3 * *"  # refresh the test builds' Zepp previews before they expire (7 days)
 
 permissions:
   contents: read
@@ -353,6 +354,20 @@ jobs:
           FAILED: ${{ needs.build.outputs.preview_failed }}
           BUILD: ${{ needs.build.result }}
         run: zepp-devkit preview-check --build-result "$BUILD" --failed "$FAILED" --repositories "zepp-watch-faces and zepp-kestrel"
+
+  # GitHub pauses a public repository's schedules after 60 days without activity, which would
+  # let the test builds expire in a quiet spell. Enabling the workflow again starts those days over.
+  keep-schedule:
+    if: github.event_name == 'schedule'
+    runs-on: ubuntu-24.04
+    permissions:
+      actions: write
+    steps:
+      - name: Keep this workflow's schedule enabled
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: gh api -X PUT "repos/$GH_REPO/actions/workflows/build.yml/enable"
 
   # The one check the main ruleset requires: passes only when every check job above did, so
   # jobs can be added or renamed without touching the ruleset.
