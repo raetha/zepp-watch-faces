@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        face: [sextant, twisted-sextant]
+        face: [sextant]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -28,7 +28,6 @@ jobs:
         run: |
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 libsdl2-2.0-0 xvfb xdotool >/dev/null
           pip install -q -r tools/requirements.txt
-          pip install -q --force-reinstall --no-deps git+https://github.com/raetha/zepp-devkit@bbed60233ee64d0ed0b7a522f4b8b83138a3b4f6
           npm ci >/dev/null
           npm install -g @zeppos/zeus-cli@1.10.3 2>&1 | tail -1
           curl -fsSL https://upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json | jq -r '.[] | "MODEL \(.modelName) " + ([.released[] | select(.hide|not) | .name] | join(","))'
@@ -36,59 +35,54 @@ jobs:
           zepp-devkit emu start || { tail -c 3000 tools/.emu/serial.log | tr -d '\000'; pgrep -a qemu; exit 1; }
           zepp-devkit emu enable-aod
           zepp-devkit emu save-base
-      - name: Screenshots, as the README's
+      - name: What the firmware's sensors and launcher really give
         env:
           FACE: ${{ matrix.face }}
         run: |
-          mkdir -p /tmp/log
-          node tools/emu/screenshots.mjs "$FACE"
-          grep -iE "error|exception|denied|undefined" tools/.emu/serial.log | sort | uniq -c | sort -rn | head -20 || true
-          python3 - <<'P'
-          import os, subprocess, io, numpy as np
+          cat > /tmp/probe.py <<'P'
           from pathlib import Path
-          from PIL import Image
-          f = os.environ["FACE"]
-          for p in sorted(Path(f"faces/{f}/screenshots").glob("*.png")):
-              old = subprocess.run(["git", "show", f"HEAD:{p}"], capture_output=True).stdout
-              a = np.array(Image.open(io.BytesIO(old)).convert("RGB")).astype(int); b = np.array(Image.open(p).convert("RGB")).astype(int)
-              d = np.abs(a - b).max(axis=2); ys, xs = np.nonzero(d > 8)
-              print("SHOT", p.name, "pixels changed", int((d > 8).sum()), "box", (xs.min(), ys.min(), xs.max(), ys.max()) if len(xs) else None)
+          p = Path("faces/sextant/watchface/sextant.js"); s = p.read_text()
+          a = "    /** True in the always-on screen's instance of the face. */"
+          assert a in s
+          s = s.replace(a, """    probe(tag) {
+                const say = (k, f) => { let v; try { v = f(); v = JSON.stringify(v); } catch (e) { v = 'THROWS ' + e; } console.log('PROBE ' + tag + ' ' + k + ' = ' + String(v).slice(0, 600)); };
+                const b = this.sensor('BODY_TEMP'), o = this.sensor('SPO2'), st = this.sensor('STRESS');
+                say('body', () => b.getCurrent());
+                say('bodyToday', () => { const t = b.getToday(); return { n: t.length, head: t.slice(0, 5), valid: t.filter((x) => x > -1000).slice(-5) }; });
+                say('spo2', () => o.getCurrent());
+                say('spo2LastDay', () => o.getLastDay());
+                say('spo2Few24', () => { const t = o.getLastFewHour(24); return { n: t.length, head: t.slice(0, 3), tail: t.slice(-3) }; });
+                say('spo2Few1', () => { const t = o.getLastFewHour(1); return { n: t.length, tail: t.slice(-3) }; });
+                say('stress', () => st.getCurrent());
+                say('now', () => Date.now());
+                say('dataTypes', () => Object.keys(hmUI.data_type).filter((k) => /SPO|TEMP|STRESS|BODY/.test(k)));
+                say('apps', () => Object.keys(router).filter((k) => /SPO2|THERMO|HR$|PRESSURE|READI|SLEEP/.test(k)).map((k) => k + ':' + router[k]));
+              },
+
+          """.replace("\n          ", "\n") + a, 1)
+          s = s.replace("      this.subscribe();\n      this.applyTheme(true);", "      this.subscribe();\n      this.probe('build');\n      this.applyTheme(true);", 1)
+          s = s.replace("      const onMinute = () => {", "      const onMinute = () => {\n        this.probe('minute');", 1)
+          assert s.count("this.probe(") == 2
+          p.write_text(s)
           P
-          for p in $(git diff --name-only -- "faces/$FACE"); do base64 -w 4000 "$p" | sed "s|^|FILE $p |"; done
-          for s in day alt; do python3 tools/emu/audit.py "faces/$FACE" "tools/.emu/shots/$FACE/$s.png" || true; done; for p in day alt night mono day_aod; do python3 tools/emu/audit.py "faces/$FACE" "tools/.emu/shots/$FACE/$p.png" | grep ^lit; done; ls -l faces/$FACE/dist; cp faces/$FACE/dist/*.zab /tmp/x.zip; zepp-devkit extract-zpk faces/$FACE/dist /tmp/x.zpk; ls -l /tmp/x.zpk
-      - name: Heart rate after resting heart rate, before and after the fix
-        env:
-          FACE: ${{ matrix.face }}
-        run: |
-          mkdir -p shots
-          export SEXTANT_OVERRIDES='{"DEFAULT_SLOTS": ["resting", "heart", "compass", "steps", "stand", "weather"]}'
-          for v in after before; do
-            if [ $v = before ]; then git checkout -q origin/main -- lib/js faces/sextant/watchface/sextant.js; fi
-            python3 "faces/$FACE/design/generate.py"
-            zepp-devkit emu reset
-            zepp-devkit emu start --time 2026-10-15T10:08:00
-            zepp-devkit emu install "$FACE"
-            zepp-devkit emu set heartrate=72 walkstep=5000
-            # wait for the start of a minute, so the readings below fall well inside it
-            sleep $((62 - ($(date +%s) - $(stat -c %Y tools/.emu/monitor.sock)) % 60))
-            zepp-devkit emu tap 240 240; zepp-devkit emu face
-            zepp-devkit emu set heartrate=99 walkstep=5000; sleep 2
-            zepp-devkit emu shot shots/heart_$v.png
-            zepp-devkit emu rest; sleep 3; zepp-devkit emu shot shots/aod_$v.png
-            zepp-devkit emu key ret; sleep 3; zepp-devkit emu shot shots/awake_$v.png
-            grep -iE "error|exception|denied" tools/.emu/serial.log | sort | uniq -c | sort -rn | head -12 || true
-            zepp-devkit emu stop
-          done
+          python3 /tmp/probe.py
+          export SEXTANT_OVERRIDES='{"DEFAULT_SLOTS": ["spo2", "bodytemp", "stress", "steps", "stand", "weather"]}'
+          python3 "faces/$FACE/design/generate.py"
+          node --check --input-type=module < faces/sextant/watchface/sextant.js
+          zepp-devkit emu reset; zepp-devkit emu start --time 2026-10-15T10:08:00
+          zepp-devkit emu install "$FACE"
+          zepp-devkit emu set spo2=93 stress=41 walkstep=5000; sleep 70
+          zepp-devkit emu set spo2=91 stress=44 walkstep=5100; sleep 70
+          mkdir -p shots; zepp-devkit emu shot shots/probe.png
+          zepp-devkit emu tap 111 100; sleep 3; zepp-devkit emu shot shots/tap_spo2.png
+          tr -d '\000' < tools/.emu/serial.log | grep -aE "PROBE|launchApp|amFind|JS_ERR|TypeError|ReferenceError" | cut -c1-700 | tail -80
       - name: Pictures
         if: always()
-        env:
-          FACE: ${{ matrix.face }}
         run: |
-          for p in shots/*.png faces/$FACE/screenshots/day.png faces/$FACE/screenshots/day_edit.png faces/$FACE/screenshots/night.png faces/$FACE/screenshots/day_aod.png; do
+          for p in shots/*.png; do
             [ -f "$p" ] || continue
             python3 -c "
           import sys,io,base64
           from PIL import Image
           im=Image.open(sys.argv[1]).convert('RGB').resize((320,320),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=80); print('PIC',sys.argv[1],base64.b64encode(b.getvalue()).decode())" "$p"
           done
-
