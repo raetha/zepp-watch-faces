@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        face: [sextant, twisted-sextant]
+        face: [sextant]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -36,58 +36,23 @@ jobs:
           zepp-devkit emu start || { tail -c 3000 tools/.emu/serial.log | tr -d '\000'; pgrep -a qemu; exit 1; }
           zepp-devkit emu enable-aod
           zepp-devkit emu save-base
-      - name: Screenshots, as the README's
-        env:
-          FACE: ${{ matrix.face }}
-        run: |
-          mkdir -p /tmp/log
-          node tools/emu/screenshots.mjs "$FACE"
-          grep -iE "error|exception|denied|undefined" tools/.emu/serial.log | sort | uniq -c | sort -rn | head -20 || true
-          python3 - <<'P'
-          import os, subprocess, io, numpy as np
-          from pathlib import Path
-          from PIL import Image
-          f = os.environ["FACE"]
-          for p in sorted(Path(f"faces/{f}/screenshots").glob("*.png")):
-              old = subprocess.run(["git", "show", f"HEAD:{p}"], capture_output=True).stdout
-              a = np.array(Image.open(io.BytesIO(old)).convert("RGB")).astype(int); b = np.array(Image.open(p).convert("RGB")).astype(int)
-              d = np.abs(a - b).max(axis=2); ys, xs = np.nonzero(d > 8)
-              print("SHOT", p.name, "pixels changed", int((d > 8).sum()), "box", (xs.min(), ys.min(), xs.max(), ys.max()) if len(xs) else None)
-          P
-          for s in day alt; do python3 tools/emu/audit.py "faces/$FACE" "tools/.emu/shots/$FACE/$s.png" || true; done
-      - name: Heart rate after resting heart rate, before and after the fix
-        env:
-          FACE: ${{ matrix.face }}
+      - name: What the screen shows after an install
         run: |
           mkdir -p shots
-          export SEXTANT_OVERRIDES='{"DEFAULT_SLOTS": ["resting", "heart", "compass", "steps", "stand", "weather"]}'
-          for v in after before; do
-            if [ $v = before ]; then git checkout -q origin/main -- lib/js faces/sextant/watchface/sextant.js; fi
-            python3 "faces/$FACE/design/generate.py"
-            zepp-devkit emu reset
-            zepp-devkit emu start --time 2026-10-15T10:08:00
-            zepp-devkit emu install "$FACE"
-            zepp-devkit emu set heartrate=72 walkstep=5000
-            # wait for the start of a minute, so the readings below fall well inside it
-            sleep $((62 - ($(date +%s) - $(stat -c %Y tools/.emu/monitor.sock)) % 60))
-            zepp-devkit emu tap 240 240; zepp-devkit emu face
-            zepp-devkit emu set heartrate=99 walkstep=5000; sleep 2
-            zepp-devkit emu shot shots/heart_$v.png
-            zepp-devkit emu rest; sleep 3; zepp-devkit emu shot shots/aod_$v.png
-            zepp-devkit emu key ret; sleep 3; zepp-devkit emu shot shots/awake_$v.png
-            grep -iE "error|exception|denied" tools/.emu/serial.log | sort | uniq -c | sort -rn | head -12 || true
-            zepp-devkit emu stop
-          done
-      - name: Pictures
-        if: always()
-        env:
-          FACE: ${{ matrix.face }}
-        run: |
-          for p in shots/*.png faces/$FACE/screenshots/day.png faces/$FACE/screenshots/day_edit.png faces/$FACE/screenshots/night.png faces/$FACE/screenshots/day_aod.png; do
-            [ -f "$p" ] || continue
-            python3 -c "
+          sheet() { python3 -c "
           import sys,io,base64
           from PIL import Image
-          im=Image.open(sys.argv[1]).convert('RGB').resize((320,320),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=80); print('PIC',sys.argv[1],base64.b64encode(b.getvalue()).decode())" "$p"
-          done
-
+          fs=sys.argv[2:]; W=Image.new('RGB',(160*len(fs),160))
+          for i,f in enumerate(fs): W.paste(Image.open(f).convert('RGB').resize((160,160)),(160*i,0))
+          b=io.BytesIO(); W.save(b,'JPEG',quality=75); print('PIC',sys.argv[1],base64.b64encode(b.getvalue()).decode())" "$@"; }
+          series() { n=$1; f=(); for i in 0 1 2 3 4 5 6 7; do zepp-devkit emu shot shots/$n$i.png >/dev/null; f+=(shots/$n$i.png); sleep 1; done; sheet $n.png "${f[@]}"; }
+          zepp-devkit emu reset; zepp-devkit emu start --time 2026-10-15T10:08:00; series boot
+          zepp-devkit emu install "$FACE"; series install
+          zepp-devkit emu set walkstep=5000; series set
+          zepp-devkit emu face; series face
+          zepp-devkit emu key backspace; sleep 2; series backspace
+          zepp-devkit emu key backspace; sleep 2; series backspace2
+          zepp-devkit emu stop
+          tail -c 200 tools/.emu/serial.log | tr -d '\000'; nproc
+        env:
+          FACE: ${{ matrix.face }}
