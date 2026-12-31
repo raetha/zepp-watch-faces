@@ -9,7 +9,7 @@ The general steps are the owner's `repo-review` skill; this says what each means
 1. **Open pull requests and outdated parts.** Dependabot's, together in one pull request into `dev`. Beyond what it manages: Zeus in `build.yml`, the zepp-devkit pin, Node and Python in the workflow. For whatever makes the artwork (`tools/requirements.txt`), run `npm run assets` and `python3 tools/check_assets.py`: the pictures should stay the same. For Zeus, compare the `.zab` before and after, then check the faces on the firmware.
 2. **Security.** `npm audit` and `pip-audit` (nothing from either ships), CodeQL (JavaScript, Python, Actions), Dependabot's alerts, the Zepp login's path through `build.yml`, the permissions in each `app.json` (one per health sensor a complication reads, no more).
 3. **Correctness.** `npm test`, and both faces on the firmware: `npm run screenshots -- <face>`, compared with the committed ones, and the firmware log read for the face's errors. Read every CI run on `dev` since the last review, the scheduled ones too.
-4. **Tests and tooling match the code.** The harness's sensors have what `@zeppos/device-types` declares, no more; scenarios hold values a watch can produce; `make_dev_variant.py` still works with `main`'s workflow.
+4. **Tests and tooling match the code.** The harness's sensors have what `@zeppos/device-types` declares, no more, with the field names the firmware really returns (log them on the emulator); scenarios hold values a watch can produce; `make_dev_variant.py` still works with `main`'s workflow.
 5. **Performance: the battery comes first.** Measure and record:
    - **Always-on screen:** the share that's lit (`tools/emu/audit.py` on each `day_aod.png`; the limit is 10%), and what its copy listens to (`tools/test/face.test.mjs`: only the clock).
    - **Redraws:** a refresh with nothing new changes no widget (the same tests).
@@ -20,12 +20,24 @@ The general steps are the owner's `repo-review` skill; this says what each means
 9. **Documentation.** READMEs, `docs/`, listings, `CLAUDE.md`, comments; `[Unreleased]` read as release notes, for each face.
 10. **Leftovers.** Layout fields no code reads (the generator drops them), dead overrides, old DEV app IDs.
 11. **Refactoring.** Whether `sextant.js` and `assets.py` still fit two faces, and what a third would share.
-12. **As people see it.** Every theme and complication at its longest value, 480 and 466 wide, the editor, 12-hour time. **Accessibility:** contrast of every text colour in every theme, nothing told by color alone (the mono theme, icon shapes), and axe-core plus the keyboard on the install and test pages, narrow and wide.
+12. **As people see it.** The comments on both faces' amazfitwatchfaces.com pages since the last review. Every theme and complication at its longest value, 480 and 466 wide, the editor, 12-hour time. **Accessibility:** contrast of every text colour in every theme, nothing told by color alone (the mono theme, icon shapes), and axe-core plus the keyboard on the install and test pages, narrow and wide.
 13. **The current `repo-workflow`,** and the settings the API shows.
 14. **Ready for a release?** Versions, changelogs, the owner's word on the test build.
 15. **Record it.**
 
 **When the session can't reach Zepp's servers** (`*.zepp.com`, `*.huami.com`), run the firmware checks on GitHub Actions: a workflow on a `try/` branch that installs what `docs/development.md` lists, runs `zepp-devkit emu setup` and the screenshots, and prints the pictures in the log as base64. The two faces take about 10 minutes side by side.
+
+## 2026-12-31, later: comments on amazfitwatchfaces.com, before 1.1.1
+
+Two people reported three problems on Sextant's page in October; Twisted Sextant's page has no comments. All three were real, in both faces since 1.0.0, and the review below had missed them.
+
+- **Body temperature never showed (fixed).** The firmware returns `{value, time}`; Zepp's reference says `{current, timeinterval}` and the typings `{current, time}`. The harness had copied the typings, so its tests passed. Where nothing was measured lately, the face now shows the day's newest five-minute average.
+- **Blood oxygen always 96% (fixed).** `getCurrent()` holds the last measurement taken by hand. The automatic ones are in `getLastFewHour()`, so the face shows whichever is newer.
+- **The blood oxygen shortcut did nothing (fixed).** It had no app; Zepp has had `SYSTEM_APP_SPO2` since API level 3.0. A test now asks for an app for every complication.
+- **Every other sensor checked the same way.** What each returns was logged on the firmware, and the field names match. Two couldn't be compared, because the emulator returns nothing for them: `Workout.getStatus()` gives `{}` there, and the barometer no value. Training load and recovery showed 0 for that; they show "--" now.
+- **Not confirmed on a watch:** a body temperature reading (the emulator has none) and the blood oxygen app opening (the emulator calls its launcher with the right app, but has no apps).
+
+The lesson is in step 4 of the checklist: hold the stand-ins to what the firmware returns, not only to the typings. The store pages' comments are worth reading at each review (step 12).
 
 ## 2026-12-31: full review, before 1.1.1
 
