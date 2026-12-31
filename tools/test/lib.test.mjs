@@ -13,6 +13,7 @@ async function load(name) {   // Zeus-style imports have no file extension, so b
 const sun = await load('sun.js');
 const format = await load('format.js');
 const { moonPhase } = await load('moon.js');
+const metrics = await load('metrics.js');
 
 const at = (text) => { const [hour, minute] = text.split(':').map(Number); return { hour, minute }; };
 const weather = (sunrise, sunset) => ({
@@ -57,4 +58,49 @@ test('moon phases', () => {
   assert.ok(moonPhase(Date.UTC(2026, 9, 26, 4)).lit >= 98);
   assert.equal(moonPhase(Date.UTC(2026, 10, 9, 7)).index, 0);
   assert.ok(moonPhase(Date.UTC(2026, 10, 9, 7)).lit <= 2);
+});
+
+let minute = 0;
+const read = (id, sensor, extra = {}) => metrics.SENSOR_METRICS[id].read(sensor, { time: { ms: (minute += 1) * 60000 }, ...extra }).text;
+
+test('blood oxygen shows the newest reading, taken by hand or automatically', () => {
+  const sensor = (value, time, list) => ({ getCurrent: () => ({ value, time, retCode: 2 }), getLastFewHour: () => list });
+  const auto = [{ spo2: 97, time: 2000 }, { spo2: 93, time: 5000 }, { spo2: 0, time: 9000 }];
+  assert.equal(read('spo2', sensor(96, 1000, auto)), '93%');
+  assert.equal(read('spo2', sensor(96, 6000, auto)), '96%');
+  assert.equal(read('spo2', sensor(0, 0, auto)), '93%');
+  assert.equal(read('spo2', sensor(96, 1000, [])), '96%');
+  assert.equal(read('spo2', sensor(0, 0, [])), '--');
+  assert.equal(read('spo2', { getCurrent: () => ({ value: 95, time: 1 }) }), '95%');   // no history on this watch
+});
+
+test('the history is read once a minute', () => {
+  let reads = 0;
+  const sensor = { getCurrent: () => ({ value: 0, time: 0 }), getLastFewHour: () => { reads += 1; return []; } };
+  const at = (ms) => metrics.SENSOR_METRICS.spo2.read(sensor, { time: { ms } });
+  [9e9, 9e9 + 1000, 9e9 + 59000].forEach(at);
+  assert.equal(reads, 1);
+  at(9e9 + 60000);
+  assert.equal(reads, 2);
+});
+
+test('body temperature comes from the firmware\'s `value`, or else from the day so far', () => {
+  const day = (...v) => () => [...v, ...new Array(288 - v.length).fill(-1000)];
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 36.4, time: 0 }), getToday: day(33) }), '36.4°');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 36.4, time: 0 }) }, { fahrenheit: true }), '97.5°');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ current: 35.2, timeinterval: 5 }) }), '35.2°');   // as documented
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 0, time: 0 }), getToday: day(33.1, -1000, 33.8) }), '33.8°');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: -1000, time: 0 }), getToday: day() }), '--');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 0, time: 0 }), getToday: () => new Array(288).fill(0) }), '--');
+});
+
+test('training load and recovery tell no data from zero', () => {
+  for (const [id, field] of [['trainload', 'trainingLoad'], ['recovery', 'fullRecoveryTime']]) {
+    assert.equal(read(id, { getStatus: () => ({}) }), '--');   // what the firmware returns without any
+    assert.equal(read(id, { getStatus: () => ({ [field]: 0 }) }), '0');
+  }
+});
+
+test('every complication has an app to open', () => {
+  for (const id of metrics.METRIC_IDS) assert.ok(metrics.METRIC_APP[id], id);
 });

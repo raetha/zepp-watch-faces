@@ -87,6 +87,17 @@ for (const face of FACES) {
     assert.equal(r.launched.length, 2);
   });
 
+  test(`${face}: blood oxygen and body temperature show, and open their apps`, async () => {
+    const s = scenario(face, 'day', ['spo2', 'bodytemp', 'steps', 'pai', 'stand', 'weather', 'color', 'off']);
+    s.sensors.SPO2 = { value: 96, time: 1, history: [{ spo2: 93, time: 2 }] };
+    s.sensors.BODY_TEMP = { value: 36.4 };
+    const r = await run(face, s);
+    assert.deepEqual([0, 1].map((i) => r.watchface.dyn.slots[i].shown), ['93%|', '36.4°|']);
+    r.taps[0]();
+    r.taps[1]();
+    assert.deepEqual(r.launched, [r.apps.SYSTEM_APP_SPO2, r.apps.SYSTEM_APP_THERMOMETER]);
+  });
+
   test(`${face}: sunset switches to night, once`, async () => {
     const s = scenario(face, 'day');
     const r = await run(face, s);

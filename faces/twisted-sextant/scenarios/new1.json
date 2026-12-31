@@ -83,7 +83,7 @@
    "pressure": 1013
   },
   "BODY_TEMP": {
-   "current": 36.4
+   "value": 36.4
   },
   "COMPASS": {
    "angle": 312

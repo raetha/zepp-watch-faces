@@ -158,7 +158,7 @@ Only shots the READMEs or the install site use are kept. A full Sextant set take
 
 **Emulator limits:**
 - `zeus build` converts images to the watch's own compressed format, which the emulator can't decode. `zepp-devkit emu install` swaps the original PNGs back in, for the emulator only.
-- Test values (`set`) reach steps, calories, heart rate and battery through `@zos/sensor`, and every bound widget. Distance, PAI, stand, fat burning, blood oxygen and stress read 0 through `@zos/sensor` even when set (their bound widgets do show the values), and so do training, barometer and body temperature. Sleep reads the emulator's own sleep data, and the compass a made-up heading that changes. Check all of these on a real watch. For mock-ups, `DEMO_VALUES` in `design/config.py` (an override) shows given values instead of readings.
+- Test values (`set`) reach steps, calories, heart rate and battery through `@zos/sensor`, and every bound widget. Distance, PAI, stand, fat burning and stress read 0 through `@zos/sensor` even when set (their bound widgets do show the values), and so do training, barometer and body temperature. Sleep and blood oxygen read the emulator's own data (`getLastFewHour()`; `getCurrent()` is 0), and the compass a made-up heading that changes. Check all of these on a real watch. For mock-ups, `DEMO_VALUES` in `design/config.py` (an override) shows given values instead of readings.
 - The weather location is fixed (Beijing data: sunset 17:55). Weather values only update when they change.
 - The always-on screen gets no weather data: bound weather widgets there show nothing (or "--"), even while the normal screen shows the weather. Other bindings (battery) and `IMG_LEVEL` work there.
 

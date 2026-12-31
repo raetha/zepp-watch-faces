@@ -35,7 +35,7 @@ The QR code always installs the latest release (see the [changelog](CHANGELOG.md
 | **Always-on** | **Other complications** | **Edit mode** |
 | <img src="screenshots/day_aod.png" width="250"> | <img src="screenshots/alt.png" width="250"> | <img src="screenshots/day_edit.png" width="250"> |
 
-All screenshots are taken on the real Zepp OS firmware (Amazfit Balance 2 emulator image). The emulator can't feed test values to some sensors (distance, PAI, stand, fat burning, blood oxygen, stress, training, barometer, body temperature, compass), so those show 0 or -- in the screenshots.
+All screenshots are taken on the real Zepp OS firmware (Amazfit Balance 2 emulator image). The emulator can't feed test values to some sensors (distance, PAI, stand, fat burning, stress, training, barometer, body temperature), so those show 0 or -- in the screenshots.
 
 ## Features
 
