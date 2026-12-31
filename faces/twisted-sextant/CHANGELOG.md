@@ -19,6 +19,7 @@ All notable changes to the Twisted Sextant watch face. Format: Keep a Changelog;
 
 - Release tags no longer have a "v" before the version (`twisted-sextant-1.1.1`, not `twisted-sextant-v1.1.1`); earlier releases keep their tags.
 - The license names the copyright holder as Elias Hunt (raetha).
+- Built with Zeus 1.10.3.
 
 ## [1.1.0] - 2026-10-19
 

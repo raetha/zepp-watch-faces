@@ -19,6 +19,7 @@ All notable changes to the Sextant watch face. The format follows [Keep a Change
 
 - Release tags no longer have a "v" before the version (`sextant-1.1.1`, not `sextant-v1.1.1`); earlier releases keep their tags.
 - The license names the copyright holder as Elias Hunt (raetha).
+- Built with Zeus 1.10.3.
 
 ## [1.1.0] - 2026-10-19
 
