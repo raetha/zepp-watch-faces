@@ -358,7 +358,7 @@ jobs:
   # GitHub pauses a public repository's schedules after 60 days without activity, which would
   # let the test builds expire in a quiet spell. Enabling the workflow again starts those days over.
   keep-schedule:
-    if: github.event_name == 'schedule'
+    if: always()
     runs-on: ubuntu-24.04
     permissions:
       actions: write
