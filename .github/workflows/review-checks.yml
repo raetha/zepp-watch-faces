@@ -26,19 +26,14 @@ jobs:
           python-version: "3.12"
       - name: Install
         run: |
-          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 xvfb xdotool >/dev/null
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 libsdl2-2.0-0 xvfb xdotool >/dev/null
           pip install -q -r tools/requirements.txt
+          pip install -q --force-reinstall --no-deps git+https://github.com/raetha/zepp-devkit@77def644cd70f18198cce52fbe2bc88970e5ee3e
           npm ci >/dev/null
           npm install -g @zeppos/zeus-cli@1.10.3 2>&1 | tail -1
           curl -fsSL https://upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json | jq -r '.[] | "MODEL \(.modelName) " + ([.released[] | select(.hide|not) | .name] | join(","))'
           zepp-devkit emu setup
-          for try in 1 2 3; do
-            if zepp-devkit emu start; then break; fi
-            echo "SERIAL"; tail -c 1500 tools/.emu/serial.log | tr -d '\000'; echo; pgrep -a qemu || echo "no qemu"; ss -ltn | head; ls -la /tmp/.X11-unix || true
-            LD_LIBRARY_PATH=tools/.emu/qemu/lib tools/.emu/qemu/qemu-system-arm --version || true
-            zepp-devkit emu stop || true; sleep 3
-            [ $try = 3 ] && exit 1
-          done
+          zepp-devkit emu start || { tail -c 3000 tools/.emu/serial.log | tr -d '\000'; pgrep -a qemu; exit 1; }
           zepp-devkit emu enable-aod
           zepp-devkit emu save-base
       - name: Screenshots, as the README's
