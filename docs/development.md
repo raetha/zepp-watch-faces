@@ -101,7 +101,7 @@ If more than one face needs a piece of code, move it to `lib/js/` or `lib/py/zfk
 One-time setup (Linux x86_64, about 5 minutes). It downloads about 240 MB from Zepp's CDN into `tools/.emu/`, which isn't committed.
 
 ```bash
-sudo apt-get install -y libvte-2.91-0 libaio1t64 xvfb xdotool   # QEMU's libraries, virtual display, touch input
+sudo apt-get install -y libvte-2.91-0 libaio1t64 libsdl2-2.0-0 xvfb xdotool   # QEMU's libraries, virtual display, touch input
 npm install                                                     # ws (talks to the emulated watch)
 npm install -g @zeppos/zeus-cli@1.10.3                            # builds the face
 zepp-devkit emu setup                                     # emulator + Balance 2 firmware
@@ -257,7 +257,7 @@ Pushes to `dev` that change what people install, and every push to `main`, publi
 - Because the app ID differs, a test build installs **next to** the released face instead of replacing it. Pick it in the watch's face list to try it, then switch back.
 - **Install:** with the preview secrets set (see "Preview uploads from CI"), each face's card on the page shows a Zepp preview QR code. In the Zepp app: **Profile → your watch → Developer Mode → + → Scan**. The face then shows up in the Developer Mode list. Each test build makes a new code, and a code expires after 7 days, so reopen the page rather than bookmarking a code. GitHub Pages can cache files for up to 10 minutes.
 - Without the secrets, or when a face's upload failed (a warning on the run, not a failed build), its card falls back to a QR code for our own package (`zpkd1://raetha.github.io/zepp-watch-faces/dev/<face>/<face>.zpk`). That installs the face, but the Zepp app never lists it under Developer Mode: only a real `zeus preview` upload does (tried in Kestrel: our own `.zpk` codes, a `.zab` and a copy of Zeus's upload request never showed up).
-- The plan is to test on the watch, fix, push to `dev` and repeat. Only when it all looks right does a release pull request finalize the changelog and bump `app.json`.
+- The plan is to test on the watch, fix, push to `dev` and repeat. Only when it all looks right does a release pull request date the changelog.
 
 Each face's QR code (`faces/<face>/docs/install-qr.png`) encodes `zpkd1://raetha.github.io/zepp-watch-faces/<face>/<face>.zpk`, so it never needs regenerating. If the repo moves, run `npm run qr -- <face> <new zpkd1 url>`.
 
@@ -294,7 +294,7 @@ Reviewed at each full review (`docs/audits.md`); what was last looked at:
 
 | Project | Last reviewed | Where to check |
 | --- | --- | --- |
-| Zeus CLI | 1.9.3 (pinned in `build.yml`) | `npm view @zeppos/zeus-cli time` |
+| Zeus CLI | 1.10.3 (pinned in `build.yml`) | `npm view @zeppos/zeus-cli time`; compare the `.zab` before and after, since Zeus installs the newest builder its version allows |
 | Zepp OS typings | `@zeppos/device-types` 4.0.0 | `npm view @zeppos/device-types version` |
 | Zepp's device list | December 2026: the Balance 3 is on API level 4.4 | [device list](https://docs.zepp.com/docs/reference/related-resources/device-list/) |
 | Emulator images | the Balance 2 is the closest to the Balance 3 | `upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json` (`zepp-devkit emu setup` reads it) |
