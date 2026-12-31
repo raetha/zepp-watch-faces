@@ -64,7 +64,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y libcairo2
           pip install -r tools/requirements.txt
           npm ci
-          npm install -g @zeppos/zeus-cli@1.9.3
+          npm install -g @zeppos/zeus-cli@1.10.3
 
       - name: Check changelogs and plan releases
         id: plan

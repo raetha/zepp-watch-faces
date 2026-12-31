@@ -23,8 +23,6 @@ C = W / 2
 
 # ----------------------------------------------------------------------------- centre band
 BAND_T, BAND_B = 160, 320                 # flat top / bottom edge of the band: exactly 1/3 of the height
-BAND_IN = (BAND_T + 1, BAND_B - 1)         # inner edges of the 2px edge lines
-MID = (BAND_T + BAND_B) / 2
 BEND = (108, 372)                         # band edges are flat between these x, then flare
 BAND_FLARE_SLOPE = math.tan(math.radians(10.85))   # flare solved so all six gauges are equal (19 ticks)
 
@@ -211,6 +209,6 @@ for _k, _v in json.loads(os.environ.get("SEXTANT_OVERRIDES", "{}")).items():
         raise KeyError(f"unknown override {_k}")
     globals()[_k] = _v
 # derived values follow any overridden band edges
-BAND_IN = (BAND_T + 1, BAND_B - 1)
+BAND_IN = (BAND_T + 1, BAND_B - 1)         # inner edges of the 2px edge lines
 MID = (BAND_T + BAND_B) / 2
 

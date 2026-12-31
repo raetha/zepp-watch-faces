@@ -35,7 +35,7 @@ Faces import shared JS with relative paths, for example `import { isNight } from
 ```bash
 pip install -r tools/requirements.txt     # pillow, cairosvg, fonttools, numpy, qrcode
 npm install                               # esbuild for the harness, ws for the emulator
-npm install -g @zeppos/zeus-cli@1.9.3     # only needed to build/preview on a watch (the version CI uses)
+npm install -g @zeppos/zeus-cli@1.10.3     # only needed to build/preview on a watch (the version CI uses)
 ```
 
 ## Everyday loop
@@ -103,7 +103,7 @@ One-time setup (Linux x86_64, about 5 minutes). It downloads about 240 MB from Z
 ```bash
 sudo apt-get install -y libvte-2.91-0 libaio1t64 xvfb xdotool   # QEMU's libraries, virtual display, touch input
 npm install                                                     # ws (talks to the emulated watch)
-npm install -g @zeppos/zeus-cli@1.9.3                            # builds the face
+npm install -g @zeppos/zeus-cli@1.10.3                            # builds the face
 zepp-devkit emu setup                                     # emulator + Balance 2 firmware
 zepp-devkit emu start                                     # boot a factory-fresh watch (about 40 s)
 zepp-devkit emu enable-aod                                # turn the always-on screen on (scheduled 08:00-22:00)
