@@ -6,7 +6,7 @@ zepp = pil + 90.
 """
 import math
 from .config import (C, W, BAND_T, BAND_B, BEND, BAND_FLARE_SLOPE, SEP_X, SEP_INSET,
-                     SEP_FLARE_RUN, DIV_X, ELBOW_Y, RIM_ANGLE, RING_R, TICK_STEP,
+                     SEP_FLARE_RUN, DIV_X, ELBOW_Y, RIM_ANGLE, TICK_STEP,
                      SEG_GAP, GAUGE_TRACK_R)
 
 

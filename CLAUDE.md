@@ -19,7 +19,7 @@ Zepp OS watch faces for the Amazfit Balance 3 (480×480 round). Sextant is the f
   ```bash
   apt-get install -y libvte-2.91-0 libaio1t64 xvfb xdotool
   pip install --break-system-packages -r tools/requirements.txt   # includes zepp-devkit
-  npm install && npm install -g @zeppos/zeus-cli@1.9.3
+  npm install && npm install -g @zeppos/zeus-cli@1.10.3
   zepp-devkit emu setup
   zepp-devkit emu start && zepp-devkit emu enable-aod && zepp-devkit emu save-base
   ```
