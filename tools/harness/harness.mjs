@@ -99,7 +99,7 @@ export async function runFace(face, scenario) {
   const S = scenario.sensors || {};
   const listeners = [];
   // @zos/sensor: one class per sensor, with the methods and events the real one has
-  // (@zeppos/device-types), reading the scenario's data
+  // (@zeppos/device-types, and the firmware where the two differ), reading the scenario's data
   function sensorClass(name, events, methods) {
     return class {
       constructor() {
@@ -134,12 +134,17 @@ export async function runFace(face, scenario) {
     Pai: sensorClass('PAI', [], (d) => ({ getTotal: () => d.totalpai || 0, getToday: () => 0 })),
     Stand: sensorClass('STAND', CHANGE, progress),
     FatBurning: sensorClass('FAT_BURNING', CHANGE, progress),
-    BloodOxygen: sensorClass('SPO2', CHANGE, (d) => ({ getCurrent: () => ({ value: d.value || 0 }) })),
+    BloodOxygen: sensorClass('SPO2', CHANGE, (d) => ({
+      getCurrent: () => ({ value: d.value || 0, time: d.time || 0, retCode: d.value ? 2 : 0 }), getLastFewHour: () => d.history || [],
+    })),
     Stress: sensorClass('STRESS', CHANGE, (d) => ({ getCurrent: () => ({ value: d.value || 0 }) })),
     Sleep: sensorClass('SLEEP', [], (d) => ({ updateInfo: () => {}, getInfo: () => ({ totalTime: d.total || 0, score: d.score || 0 }) })),
     Workout: sensorClass('WORKOUT', [], (d) => ({ getStatus: () => ({ vo2Max: d.vo2max || 0, trainingLoad: d.load || 0, fullRecoveryTime: d.recovery || 0 }) })),
     Barometer: sensorClass('BAROMETER', CHANGE, (d) => ({ getAltitude: () => d.altitude, getAirPressure: () => d.pressure || 0 })),
-    BodyTemperature: sensorClass('BODY_TEMP', [], (d) => ({ getCurrent: () => ({ current: d.current || 0 }) })),
+    // as on the firmware, which returns `value` where the typings say `current`
+    BodyTemperature: sensorClass('BODY_TEMP', [], (d) => ({
+      getCurrent: () => ({ value: d.value || 0, time: 0 }), getToday: () => d.today || new Array(288).fill(-1000),
+    })),
     Compass: sensorClass('COMPASS', CHANGE, (d) => ({
       start() { compass.running += 1; }, stop() { compass.running -= 1; },
       getDirectionAngle: () => (d.angle === undefined ? 'INVALID' : d.angle),
@@ -175,7 +180,7 @@ export async function runFace(face, scenario) {
     app: { getScene: () => (scenario.aod ? 2 : 1), SCENE_AOD: 2 },   // scenario.aod: the always-on copy
     router: {
       launchApp: ({ appId }) => { launched.push(appId); },
-      ...Object.fromEntries(['STATUS', 'HR', 'WEATHER', 'PAI', 'PRESSURE', 'THERMOMETER', 'SLEEP', 'SPORT_STATUS', 'ALTIMETER',
+      ...Object.fromEntries(['STATUS', 'HR', 'WEATHER', 'PAI', 'SPO2', 'PRESSURE', 'THERMOMETER', 'SLEEP', 'SPORT_STATUS', 'ALTIMETER',
         'COMPASS', 'SUN_AND_MOON'].map((n, i) => [`SYSTEM_APP_${n}`, i + 1])),
     },
   };
