@@ -6,4 +6,4 @@ numpy==2.6.0
 qrcode==8.3.1
 # Shared Zepp tooling (DEV variants, previews, releases, packages, QR codes, the emulator): one
 # pin, used by CI and sessions alike (docs/development.md -> "Layout").
-zepp-devkit @ git+https://github.com/raetha/zepp-devkit@d5dd3f730fb6f03207190e910683f329ef6a8958  # dev, until 0.3.0 is released
+zepp-devkit @ git+https://github.com/raetha/zepp-devkit@8d50c9a02c0fd566e41b867ccd7c6a65cb391ca5  # dev, until 0.3.0 is released
