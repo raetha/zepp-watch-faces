@@ -7,46 +7,6 @@ on:
 permissions:
   contents: read
 jobs:
-  zeus:
-    runs-on: ubuntu-24.04
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - {node: 22, zeus: 1.9.3}
-          - {node: 22, zeus: 1.10.3}
-          - {node: 24, zeus: 1.10.3}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
-        with:
-          node-version: ${{ matrix.node }}
-      - env:
-          ZEUS: ${{ matrix.zeus }}
-        run: |
-          npm install -g "@zeppos/zeus-cli@$ZEUS" 2>&1 | tail -2
-          node --version; zeus --version || true
-          for f in sextant twisted-sextant; do
-            (cd faces/$f && zeus build 2>&1 | tail -12; ls -l dist)
-            python3 - $f <<'P'
-          import sys, zipfile, io, hashlib, glob
-          def walk(data, prefix, out):
-              with zipfile.ZipFile(io.BytesIO(data)) as z:
-                  for n in sorted(z.namelist()):
-                      d = z.read(n)
-                      if n.endswith((".zip", ".zpk")): walk(d, prefix + n + "!", out)
-                      elif not n.endswith("/"): out.append((prefix + n, len(d), hashlib.sha256(d).hexdigest()[:12]))
-          out = []
-          walk(open(glob.glob(f"faces/{sys.argv[1]}/dist/*.zab")[0], "rb").read(), "", out)
-          print("ZAB", sys.argv[1], len(out), "files", sum(o[1] for o in out), "bytes")
-          for o in out:
-              if not o[0].endswith((".png",)): print("FILE", sys.argv[1], *o)
-          print("PNGS", sys.argv[1], hashlib.sha256(repr([o for o in out if o[0].endswith(".png")]).encode()).hexdigest()[:16])
-          P
-          done
-
   firmware:
     runs-on: ubuntu-24.04
     strategy:
@@ -69,10 +29,16 @@ jobs:
           sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 xvfb xdotool >/dev/null
           pip install -q -r tools/requirements.txt
           npm ci >/dev/null
-          npm install -g @zeppos/zeus-cli@1.9.3 2>&1 | tail -1
+          npm install -g @zeppos/zeus-cli@1.10.3 2>&1 | tail -1
           curl -fsSL https://upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json | jq -r '.[] | "MODEL \(.modelName) " + ([.released[] | select(.hide|not) | .name] | join(","))'
           zepp-devkit emu setup
-          zepp-devkit emu start
+          for try in 1 2 3; do
+            if zepp-devkit emu start; then break; fi
+            echo "SERIAL"; tail -c 1500 tools/.emu/serial.log | tr -d '\000'; echo; pgrep -a qemu || echo "no qemu"; ss -ltn | head; ls -la /tmp/.X11-unix || true
+            LD_LIBRARY_PATH=tools/.emu/qemu/lib tools/.emu/qemu/qemu-system-arm --version || true
+            zepp-devkit emu stop || true; sleep 3
+            [ $try = 3 ] && exit 1
+          done
           zepp-devkit emu enable-aod
           zepp-devkit emu save-base
       - name: Screenshots, as the README's
@@ -130,41 +96,3 @@ jobs:
           im=Image.open(sys.argv[1]).convert('RGB').resize((320,320),Image.LANCZOS); b=io.BytesIO(); im.save(b,'JPEG',quality=80); print('PIC',sys.argv[1],base64.b64encode(b.getvalue()).decode())" "$p"
           done
 
-  pages:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: "3.12"
-      - run: |
-          sudo apt-get install -y -q libcairo2 >/dev/null
-          pip install -q -r tools/requirements.txt
-          for f in sextant twisted-sextant; do mkdir -p site/$f site/dev/$f; touch site/$f/$f.zpk site/dev/$f/$f.zpk; echo 1.1.0 > site/$f/version.txt; done
-          echo '{"sha":"0123456789","builds":{"sextant":"1.1.1-dev.1","twisted-sextant":"1.1.1-dev.1"}}' > site/dev/builds.json
-          python3 tools/build_site.py site; python3 tools/dev_site.py site
-          (cd site && python3 -m http.server 8000 >/dev/null 2>&1 &)
-          mkdir /tmp/a && cd /tmp/a && npm init -y >/dev/null && npm install puppeteer-core axe-core >/dev/null 2>&1
-          cat > a.js <<'J'
-          const p = require('puppeteer-core'), fs = require('fs');
-          (async () => {
-            const b = await p.launch({ executablePath: '/usr/bin/google-chrome', args: ['--no-sandbox'] });
-            for (const url of ['', 'dev/']) for (const width of [320, 1280]) {
-              const g = await b.newPage(); await g.setViewport({ width, height: 900 });
-              await g.goto('http://localhost:8000/' + url);
-              await g.evaluate(() => document.querySelectorAll('details').forEach((d) => { d.open = true; }));
-              await g.addScriptTag({ path: require.resolve('axe-core/axe.min.js') });
-              const r = await g.evaluate(() => axe.run());
-              const over = await g.evaluate(() => document.documentElement.scrollWidth > innerWidth);
-              console.log('AXE', url || 'index', width, 'violations', r.violations.length, 'overflow', over);
-              r.violations.forEach((v) => console.log('  ', v.id, v.impact, v.nodes.length, v.nodes[0].html.slice(0, 160)));
-              const tabs = []; for (let i = 0; i < 12; i++) { await g.keyboard.press('Tab'); tabs.push(await g.evaluate(() => { const e = document.activeElement; const s = getComputedStyle(e); return e.tagName + ':' + (e.textContent || '').trim().slice(0, 24) + ':' + s.outlineStyle; })); }
-              if (width === 320) console.log('TAB', tabs.join(' | '));
-              if (width === 320) console.log('PIC', (url || 'index').replace('/', '') + '.jpg', (await g.screenshot({ type: 'jpeg', quality: 60, fullPage: true })).toString('base64'));
-            }
-            await b.close();
-          })();
-          J
-          node a.js
