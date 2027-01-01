@@ -185,7 +185,7 @@ zepp-devkit emu install sextant && zepp-devkit emu shot a2.png
 
 ### The second emulator (API level 5.0)
 
-Zepp's simulator also has an emulator that runs in Docker: one generic watch per screen size, with what API levels 4.4 and 5.0 add, ready in about 10 seconds. Use it for a quick look at a layout, the editor or a tap, and for anything above 4.2. It came with zepp-devkit 0.4.0; until `tools/requirements.txt` pins that, `pip install "zepp-devkit @ git+https://github.com/raetha/zepp-devkit@dev"`. It needs Docker, `xdotool` and `upload-cdn.zepp.com`, none of QEMU's libraries.
+Zepp's simulator also has an emulator that runs in Docker: one generic watch per screen size, with what API levels 4.4 and 5.0 add, ready in about 10 seconds. Use it for a quick look at a layout, the editor or a tap, and for anything above 4.2. It needs Docker, `xdotool` and `upload-cdn.zepp.com`, none of QEMU's libraries.
 
 ```bash
 zepp-devkit emu setup --docker                        # once, about a minute
