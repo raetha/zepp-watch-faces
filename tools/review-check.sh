@@ -14,17 +14,17 @@ case "$KIND" in
     log=tools/.emu-active2/serial.log
     emu setup; emu start --time 2026-10-15T10:08:00; emu install "$FACE"
     emu key backspace || true; emu face || true
-    emu set walkstep=12486 goal_walkstep=15000 heart_rate=72 battery=83 weather=5 temp=14 || true
+    emu set walkstep=12486 goal_walkstep=15000 heartrate=72 battery=83 weather=18 temp=14
     sleep 3; emu shot "$out/face.png"
     emu tap 233 233 2.5; emu tap 233 425; sleep 2; emu shot "$out/edit.png" ;;
   docker)
     log=tools/.emu/docker/logs/simulator.log
     emu setup --docker; emu start --docker --time 2026-10-15T10:08:00; emu install "$FACE"
-    emu set weather=5 temp=14 || true
+    emu set weather=18 temp=14
     sleep 3; emu shot "$out/face.png"
     emu tap 240 240 2.5; emu tap 240 438; sleep 2; emu shot "$out/edit.png" ;;
 esac
-ls -l faces/"$FACE"/dist/
+ls -l faces/"$FACE"/dist/; zepp-devkit extract-zpk faces/"$FACE"/dist z.zpk; ls -l z.zpk; curl -fsS https://upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json | grep -oE "\"(deviceName|name|version|apiLevel)\": *\"[^\"]*\"" | paste -sd" " | cut -c1-3000
 echo "--- errors"; tr -d '\000' < "$log" | grep -aE "TypeError|ReferenceError|SyntaxError|JS_ERR|PERMISSION DENIED" | sort | uniq -c | head -20 || true
 echo "--- end errors"
 tar cf - -C "$out" . | base64 -w 4000 | sed "s/^/TAR /"

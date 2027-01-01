@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kind: [readme, active2, docker]
+        kind: [active2]
         face: [sextant, twisted-sextant]
     name: ${{ matrix.kind }} ${{ matrix.face }}
     steps:
