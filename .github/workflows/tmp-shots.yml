@@ -1,0 +1,60 @@
+name: Temporary Chinese screenshots
+on:
+  push:
+    branches: [claude/project-thread-4l6erg]
+permissions:
+  contents: read
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        face: [sextant, twisted-sextant]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 libsdl2-2.0-0 xvfb xdotool >/dev/null
+          pip install -q -r tools/requirements.txt
+          npm ci >/dev/null
+          npm install -g @zeppos/zeus-cli@1.10.3 2>&1 | tail -1
+          zepp-devkit emu setup
+          zepp-devkit emu start
+          zepp-devkit emu enable-aod
+          zepp-devkit emu save-base
+      - name: Shots
+        env:
+          FACE: ${{ matrix.face }}
+        run: |
+          S="faces/$FACE/screenshots"
+          cp "$S/day.png" "$S/day_sc.png"; cp "$S/day.png" "$S/day_tc.png"
+          node tools/emu/screenshots.mjs "$FACE" --run 3
+          node tools/emu/screenshots.mjs "$FACE" --run 4
+          ls -l "faces/$FACE"/dist/*.zab
+          # still Traditional Chinese, from the last run: the longest word, mono, the editor, always-on
+          zepp-devkit emu start --time 2026-12-31T10:08:00
+          zepp-devkit emu set language=1 weather=20
+          zepp-devkit emu tap 240 240; zepp-devkit emu face
+          zepp-devkit emu shot "$S/tmp_tc20.png"
+          # switched while the face is running
+          zepp-devkit emu set language=0 weather=18
+          sleep 65
+          zepp-devkit emu tap 240 240; zepp-devkit emu face
+          zepp-devkit emu shot "$S/tmp_live_sc18.png"
+          zepp-devkit emu tap 240 240 2.5; zepp-devkit emu tap 240 438; sleep 2
+          zepp-devkit emu shot "$S/tmp_edit_sc.png"
+          zepp-devkit emu key ret; sleep 3; zepp-devkit emu face
+          zepp-devkit emu rest; sleep 3
+          zepp-devkit emu shot "$S/tmp_aod_sc.png"
+          echo "--- errors"; tr -d '\000' < tools/.emu/serial.log | grep -aE "TypeError|ReferenceError|JS_ERR" | head || true
+          tar cf - $(git status --short -uall "faces/$FACE" | awk '{print $2}') | base64 -w 4000 | sed "s/^/TAR /"
