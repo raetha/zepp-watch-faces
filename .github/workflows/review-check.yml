@@ -1,0 +1,38 @@
+name: Review check
+# One-off firmware checks for the release review, on this branch only. Never merge.
+on:
+  push:
+    branches: [claude/project-thread-a85eaa]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [readme, active2, docker]
+        face: [sextant, twisted-sextant]
+    name: ${{ matrix.kind }} ${{ matrix.face }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: |
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 libsdl2-2.0-0 xvfb xdotool >/dev/null
+          pip install -q -r tools/requirements.txt
+          npm ci >/dev/null
+          npm install -g @zeppos/zeus-cli@1.10.3 2>&1 | tail -1
+      - name: Shots
+        env:
+          FACE: ${{ matrix.face }}
+          KIND: ${{ matrix.kind }}
+        run: timeout 1500 bash tools/review-check.sh
