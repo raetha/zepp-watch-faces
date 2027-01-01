@@ -9,5 +9,5 @@ shot() { timeout 10 import -window root -crop 480x480+0+0 +repage /tmp/n.png; py
 pkg() { # dir source out [--raw]: the package for one watch, with PNGs swapped in unless --raw
   if [ "${4:-}" = --raw ]; then zepp-devkit extract-zpk "$1/dist" /tmp/x.zpk --device-source "$2" --device-zip "$3" >/dev/null
   else python3 "$(python3 -c 'import zepp_devkit,os;print(os.path.dirname(zepp_devkit.__file__))')/emu/prepare.py" "$1" "$3" --device-source "$2" >/dev/null; fi; }
-errs() { since "$1" | grep -aE 'TypeError|ReferenceError|SyntaxError|PERMISSION DENIED|JS_ERR|Mini Program Error|minVersion|api_?level|API_LEVEL' | cut -c1-200 | sort | uniq -c | head -12; }
+errs() { since "$1" | grep -aE 'TypeError|ReferenceError|SyntaxError|PERMISSION DENIED|JS_ERR|Mini Program Error|minVersion|api_?level|API_LEVEL' | cut -c1-200 | sort | uniq -c | head -12 || true; }
 boot() { for i in $(seq 1 25); do sleep 1.5; n5 level "$1" 2>/dev/null | grep REPLY && break; done; sleep 6; }
