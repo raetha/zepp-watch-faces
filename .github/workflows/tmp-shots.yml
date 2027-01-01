@@ -37,9 +37,7 @@ jobs:
           FACE: ${{ matrix.face }}
         run: |
           S="faces/$FACE/screenshots"
-          cp "$S/day.png" "$S/day_sc.png"; cp "$S/day.png" "$S/day_tc.png"
-          node tools/emu/screenshots.mjs "$FACE" --run 3
-          node tools/emu/screenshots.mjs "$FACE" --run 4
+          node tools/emu/screenshots.mjs "$FACE" --run 1
           ls -l "faces/$FACE"/dist/*.zab
           echo "--- errors"; tr -d '\000' < tools/.emu/serial.log | grep -aE "TypeError|ReferenceError|JS_ERR" | head || true
           tar cf - $(git status --short -uall "faces/$FACE" | awk '{print $2}') | base64 -w 4000 | sed "s/^/TAR /"

@@ -1,5 +1,5 @@
 {
-  "_doc": "Screenshot script for tools/emu/screenshots.mjs (real firmware). Each run boots the emulator at `time` from the base watch state; steps run in order. After an always-on shot the watch only wakes briefly, so always-on shots go last in a run. See docs/development.md.",
+  "_doc": "Screenshot script for tools/emu/screenshots.mjs (real firmware). Each run boots the emulator at `time` from the base watch state; steps run in order. After an always-on shot the watch only wakes briefly, so always-on shots go last in a run. See docs/development.md. The runs behind the store previews (day, day_sc, day_tc) boot at 10:08:30, so the shots show 10:09 as Zepp requires.",
   "values": {
     "walkstep": 12486,
     "goal_walkstep": 15000,
@@ -42,7 +42,7 @@
       ]
     },
     {
-      "time": "2026-10-15T10:08:00",
+      "time": "2026-10-15T10:08:30",
       "steps": [
         {
           "set": {
