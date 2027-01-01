@@ -9,33 +9,21 @@ jobs:
   app:
     runs-on: ubuntu-24.04
     steps:
-      - name: How 2.1.4 starts the new emulator (the settings it passes, not its code)
+      - name: The messages and settings 2.1.4 uses with the new emulator
         run: |
           curl -fsSL -o s.deb https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet/20261229/simulator_2.1.4_linux_amd64.deb
           mkdir x; dpkg-deb -x s.deb x
           npx --yes @electron/asar@3.4.1 extract x/opt/simulator/resources/app.asar app 2>/dev/null
-          cd app/build/electron; wc -c modules/docker-emulator/*.js
-          grep -nE "docker|image|volume|-e |--env|env|port|apiLevel|API_LEVEL|lyon|480x480|resolution|binary|\.img|load|json|write|deviceSource|SIMULATOR|ws:" modules/docker-emulator/{init,index,device,image}.js | cut -c1-240 | head -230
-          echo ==== types; head -c 2500 modules/docker-emulator/types.js
-          echo ==== lyon; grep -rnoE '.{0,100}lyon.{0,100}' . --include=*.js | cut -c1-320 | head -12
-          echo ==== names; grep -nE "11141376|11075840|Balance" constant/deviceSource.js | head
-  image:
-    runs-on: ubuntu-24.04
-    strategy:
-      matrix:
-        include:
-          - {size: 480x480, id: 2af575c0d60f140d92a0118adeddb9be}
-          - {size: lyon, id: 12a3604081a95700369fb06a7bc07fc7}
-    steps:
-      - name: What's in the image for ${{ matrix.size }}
-        env:
-          ID: ${{ matrix.id }}
+          cd app/build/electron
+          find . -name '*.js' -exec sed -i '/^\/\/# sourceMappingURL/d' {} +
+          ls modules modules/docker-emulator
+          echo "==== messages"; grep -rnE "method: ?['\"]|method\"|apiLevel|api_level|17833|7833|/SIMULATOR|BINARY_DIR|SCREEN_|IMAGE_NAME|'up'|lyon" --include=*.js . | grep -v '/page/assets/' | cut -c1-230 | head -150
+          echo "==== names"; grep -nE "111413|110758|Balance ?(3|U)" -r constant | cut -c1-200 | head
+      - name: The device the images say they are
         run: |
-          curl -fsSL -D h -o d.zip https://upload-cdn.zepp.com/zeppos/simulator/docker/$ID.zip; grep -iE 'last-mod|content-len' h
-          unzip -l d.zip | awk '{print $1,$4}' | head -50; unzip -l d.zip | tail -1
-          mkdir d; unzip -q d.zip -d d; cd d
-          find . -maxdepth 4 | head -60
-          find . -type f -size +1M -exec file {} + | cut -c1-200 | head
-          find . -type f \( -name '*.json' -o -name '*.conf' -o -name '*.txt' -o -name '*.sh' -o -name '*.ini' -o -iname '*version*' \) -size -4k | head -12 | while read -r f; do echo "## $f"; head -c 900 "$f"; echo; done
-          e=$(find . -type f -exec file {} + | grep -E 'ELF' | head -1 | cut -d: -f1); echo "elf $e"
-          [ -n "$e" ] && strings -n 6 "$e" | grep -iE '(balance|api_?level|deviceSource|ver[a-z_]* ?[:=])' | sort -u | head -60
+          for p in 480x480:2af575c0d60f140d92a0118adeddb9be lyon:12a3604081a95700369fb06a7bc07fc7; do
+            curl -fsSL -o d.zip https://upload-cdn.zepp.com/zeppos/simulator/docker/${p#*:}.zip; unzip -q -o d.zip -d d_${p%%:*}; rm d.zip
+            e=$(find d_${p%%:*} -name '*.elf'); echo "== $p $(stat -c %s "$e")"
+            strings -n 5 "$e" | grep -E '^Amazfit|^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$|^[45]\.[0-9]$|20(25|26)-[0-9]{2}|API_LEVEL|apiLevel|(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} .*202' | sort -u | head -60
+            strings -n 5 "$e" | grep -iE 'milan|lyon|geneva|paris|balance_?3|trex|cheetah' | sort -u | head -30
+          done
