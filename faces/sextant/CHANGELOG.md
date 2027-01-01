@@ -4,6 +4,8 @@ All notable changes to the Sextant watch face. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [1.2.0] - 2027-01-01
+
 ### Added
 
 - Lactate threshold heart rate and lactate threshold pace, for any section. They're in the editor as Threshold HR and Threshold pace on watches with Zepp OS API level 4.4 or later. On older ones, such as the round Active 2, the face works as before, without these two.

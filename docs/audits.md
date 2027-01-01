@@ -27,6 +27,35 @@ The general steps are the owner's `repo-review` skill; this says what each means
 
 **When the session can't reach Zepp's servers** (`*.zepp.com`, `*.huami.com`), run the firmware checks on GitHub Actions: a workflow on a `try/` branch that installs what `docs/development.md` lists, runs `zepp-devkit emu setup` and the screenshots, and prints the pictures in the log as base64. The two faces take about 10 minutes side by side.
 
+## 2027-01-01: full review, before 1.2.0
+
+Every step, for both faces. raetha/zepp-devkit had its own full review the same day, before the 0.4.0 pinned here (its `docs/audits.md`).
+
+1. **Pull requests, outdated parts: fine.** No Dependabot pull requests open. Zeus (1.10.3), the actions and every pinned package are the newest there are. The artwork regenerates to the committed files. Still held: Node 22 → 24 (supported until April 2027).
+2. **Security: fine.** `npm audit`: nothing. `pip-audit` and Dependabot's one alert: Pillow's CVE-2026-137940, a crash in `ImageMath`, still with no fixed version. Nothing here uses `ImageMath`, and Pillow only draws the artwork, so it isn't in what people install. CodeQL 2.27.7 (security and quality suites): nothing. Code scanning and secret scanning alerts can't be read from a session.
+3. **Correctness: fine.** All tests pass. On the firmware: every README picture of both faces, retaken on the Balance 2 image on GitHub Actions, is the same as the committed one but for one clock digit. Both faces also ran on the round Active 2 (466×466, API level 4.2) and on Zepp's Docker emulator (480×480, API level 5.0), with their editors. No firmware log has an error from a face. `dev`'s CI since 1.1.1 was all green.
+4. **Tests and tooling: fine.** The harness knows the two lactate data types and the API level they came with, and the watch's language.
+5. **Performance: fine.** Nothing new runs while the face is on: the Chinese words are pictures and font characters, and the watch fills in the lactate values itself. The packages grew with the Chinese pictures; the store's limit is 10 MB.
+
+   | | Sextant | Twisted Sextant |
+   | --- | --- | --- |
+   | Always-on screen lit (limit 10%) | 4.9% | 5.2% |
+   | `layout.generated.js` (1.1.1) | 35.7 KB (32.4) | 37.1 KB (33.7) |
+   | Assets (1.1.1) | 778 files, 1.92 MB (606, 1.43) | 872 files, 1.99 MB (700, 1.50) |
+   | `.zpk` for the Balance 3 (1.1.1) | 1.22 MB (0.93) | 1.31 MB (1.02) |
+   | `.zab` (1.1.1) | 5.32 MB (4.12) | 5.60 MB (4.35) |
+
+6. **Quality bar: fine.** Zepp's page on submitting a face, re-read at its source, asks for nothing new.
+7. **Upstream: fine.** There's still no Balance 3 emulator image, and Zepp's own skills have no commit since 4c9b522. The device list has the T-Rex 3 on API level 5.0.
+8. **Translations: fine.** The weather words match Zepp's English and Simplified Chinese tables for all 29 conditions, but for the shortened ones listed in `design/config.py`. Zepp has no Traditional table: no native reader has checked those words.
+9. **Documentation: fixed.** `docs/store.md` left the T-Rex 3 out of the watches that can install the faces.
+10. **Leftovers:** none found.
+11. **Refactoring:** nothing worth doing now; the same answer as before 1.1.1.
+12. **As people see it: fine.** No new comments on amazfitwatchfaces.com; the three reports there are answered. The longest weather words (VERY HEAVY RAINSTORM) fit on the Active 2, and every theme, the longest values and 12-hour time look right in the offline renders. The two new icons' colours are at least 9:1 on black. The install and test pages: axe-core finds nothing at 320 and 1280 pixels, and the keyboard reaches every link. Not checked: a screen reader, and real lactate threshold values, which no emulator has.
+13. **`repo-workflow`: fixed.** `sync-dev` resets `dev` with a lease, so work pushed at that moment can't be lost; a test holds it to that. The `main` ruleset still allows merge and rebase too (the repository itself allows only squash).
+14. **Release: ready as 1.2.0** for both faces, a minor version for the new metrics and languages. The test build with everything in it is 1.2.0-dev.2; the owner's word on it is still to come.
+15. **Recorded** here and in the changelogs.
+
 ## 2026-12-31, later: comments on amazfitwatchfaces.com, before 1.1.1
 
 Two people reported three problems on Sextant's page in October; Twisted Sextant's page has no comments. All three were real, in both faces since 1.0.0, and the review below had missed them.
