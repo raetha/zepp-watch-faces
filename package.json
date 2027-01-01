@@ -6,7 +6,7 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "assets": "python3 tools/generate.py",
-    "test": "node tools/harness/run_scenarios.mjs",
+    "test": "node tools/harness/run_scenarios.mjs && node --test tools/test/*.test.mjs",
     "screenshots": "node tools/emu/screenshots.mjs",
     "new-face": "python3 tools/new_face.py",
     "qr": "python3 tools/make_qr.py",
@@ -14,7 +14,7 @@
     "emu": "zepp-devkit emu"
   },
   "devDependencies": {
-    "esbuild": "0.25.10",
-    "ws": "8.22.0"
+    "esbuild": "0.28.2",
+    "ws": "8.23.4"
   }
 }

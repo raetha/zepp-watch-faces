@@ -11,7 +11,7 @@
  *
  * Steps: {set: {...}} values on top of the file's "values"; {shot: name};
  * {aod: name} screen off -> always-on shot -> wake; {edit: "open" | "close"};
- * {edit: "slot0".."slot4" | "theme" | "night", taps: n} cycle that edit group n options;
+ * {edit: "slot0".."slot5" | "theme" | "night", taps: n} cycle that edit group n options;
  * {wait: ms} (e.g. for the next minute tick: the 12/24-hour setting applies then).
  */
 import { execFileSync } from 'node:child_process';
@@ -36,13 +36,12 @@ const emu = (...args) => execFileSync('zepp-devkit', ['emu', ...args.map(String)
   { stdio: ['ignore', 'pipe', 'inherit'] }).toString();
 const sleep = (ms) => execFileSync('sleep', [String(ms / 1000)]);
 // The screen times out to the always-on view between steps; a tap on the face wakes it
-// (faces here have no tap actions), then make sure we're on the face, not the app list.
+// (the time, which has no tap action), then make sure we're on the face, not the app list.
 const wake = () => { emu('tap', 240, 240); emu('face'); };
 
 const centre = (box) => [Math.round(box.x + box.w / 2), Math.round(box.y + box.h / 2)];
 const groups = {
-  slot0: centre(L.slots[0].edit), slot1: centre(L.slots[1].edit), slot2: centre(L.slots[2].edit),
-  slot3: centre(L.slots[3].edit), slot4: centre(L.slots[4].edit),
+  ...Object.fromEntries(L.slots.map((s, i) => [`slot${i}`, centre(s.edit)])),
   theme: centre(L.theme_edit), night: centre(L.night_edit),
 };
 

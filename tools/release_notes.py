@@ -4,6 +4,7 @@ notes(), with the faces' install text).
 
   python3 tools/release_notes.py <face> <version> > notes.md
 """
+import json
 import sys
 from pathlib import Path
 
@@ -11,12 +12,12 @@ from zepp_devkit.release import notes
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from stores import store_lines_md  # noqa: E402
-import json
 
+REPO = Path(__file__).resolve().parents[1]
 face, version = sys.argv[1], sys.argv[2]
 raw = "https://raw.githubusercontent.com/raetha/zepp-watch-faces/main"
-app_name = json.loads((Path(__file__).resolve().parents[1] / "faces" / face / "app.json").read_text())["app"]["appName"]
-print(notes(Path(__file__).resolve().parents[1] / "faces" / face / "CHANGELOG.md", version, f"""**Install:**
+app_name = json.loads((REPO / "faces" / face / "app.json").read_text())["app"]["appName"]
+print(notes(REPO / "faces" / face / "CHANGELOG.md", version, f"""**Install:**
 
 {store_lines_md(face, app_name)}
 

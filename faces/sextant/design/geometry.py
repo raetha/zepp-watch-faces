@@ -6,7 +6,7 @@ zepp = pil + 90.
 """
 import math
 from .config import (C, W, BAND_T, BAND_B, BEND, BAND_FLARE_SLOPE, SEP_X, SEP_INSET,
-                     SEP_FLARE_RUN, DIV_X, ELBOW_Y, RIM_ANGLE, RING_R, TICK_STEP,
+                     SEP_FLARE_RUN, DIV_X, ELBOW_Y, RIM_ANGLE, TICK_STEP,
                      SEG_GAP, GAUGE_TRACK_R)
 
 
@@ -52,7 +52,7 @@ def divider_points(side, top):
     return pts
 
 
-# original divider flare slope (bend at ELBOW_Y), kept for the band separators
+# the band separators flare at their own slope: a divider bent at ELBOW_Y instead
 _ex, _ey = DIV_X[0], ELBOW_Y
 _rx = C + 250 * math.cos(math.radians(RIM_ANGLE))
 _ry = C + 250 * math.sin(math.radians(RIM_ANGLE))

@@ -11,18 +11,18 @@ The decisions behind the layout, so future changes keep the same logic. All numb
 
 ## Geometry
 
-- **Centre band** (y 160–320, exactly a third of the screen height): flat between x 108 and 372, then flaring outward at 10.85°. That angle makes all six bezel gauges come out equal: 37.3° and 19 ticks each, with 3.25° of empty ring at each end. Early drafts had a 152px band at 13°, and a 6.5° gauge gap giving 30.9° and 16 ticks.
+- **Centre band** (y 160–320, exactly a third of the screen height): flat between x 108 and 372, then flaring outward at 10.85°. That angle makes all six bezel gauges come out equal: 37.3° and 19 ticks each, with 3.25° of empty ring at each end.
 - **Band contents:**
   - The date stack is centred at x 50, and the battery icon and percentage at x 430, each midway between a separator and the screen edge.
     - Date: weekday and month at 32px and the day at 42px, with 10px between lines.
     - Battery: its drawing is short and wide, so it's spaced on the drawing itself, with the same visible gap as the complications (`VISIBLE_ICON_GAP`, 13.5px). The icon is only the outline and cap; the charge is a `FILL_RECT` inside it, 19×8px with 1.5 units (2px) of space to the stroke all round. Its width is the level in whole pixels (rounded, at least 1px above 0%), so it loses a pixel about every 5%. The always-on screen draws the same fill in its dim colour.
   - The time (Roboto Condensed, fixed-width digits, sized so it sits 12px from each separator: 121px) is centred between the separators at x 100 and 380.
-  - The weather condition (22px caps) sits beneath the time. It only shows when some slot shows weather: without the temperature it's out of context. The time is always centred in the band (on the always-on screen too, so it never moves), and the condition is centred in the space below the digits: 9.2px above and below it. Until 2026-10-18 the time and condition were spread with three equal gaps, and the time moved to the centre when no slot showed weather.
+  - The weather condition (22px caps) sits beneath the time. It only shows when some slot shows weather: without the temperature it's out of context. The time is always centred in the band (on the always-on screen too, so it never moves), and the condition is centred in the space below the digits: 9.2px above and below it.
   - The band separators share the band edges' brass gradient. Both keep 18% brass at their ends (`BRASS_FLOOR`) instead of fading to the dim edge colour.
 - **Status icons:** alarm and Do Not Disturb sit at the band in the top-middle section, Bluetooth and lock in the bottom-middle one (`GLANCE_SECTIONS`), `SECTION_GAP` (10px) from the band edge and 14px apart. The top- and bottom-middle values then sit the same distance from their ticks as the corner icons do. A rule separates each pair from its metric: a flat middle (`RULE_FLAT`, 64px) whose ends bend toward the rim, aimed at the divider elbows, stopping 6px from the dividers, in the divider colour.
   - Every icon always shows its off state (connected Bluetooth, dim outlines), with the active icon, drawn on a black disc, covering it. That way there's never a gap, and an alert still stands out.
 - **Lines** (dividers, separators, band edges) are 3px wide. 2px was too faint on the watch.
-- **Section dividers** rise vertically at x 186 and 294, then bend toward a rim angle of 248.5° (mirrored below), which centres them in the gap between the neighbouring gauges' end ticks (248.1° sat off-centre once the corner gauges gained a tick). The bend sits where that radius crosses the vertical run (y ≈ 103), so the outer run is radial, like the bezel ticks next to it. The band separators keep the original flare slope. The complications still use y 110 as their reference line.
+- **Section dividers** rise vertically at x 186 and 294, then bend toward a rim angle of 248.5° (mirrored below), which centres them in the gap between the neighbouring gauges' end ticks. The bend sits where that radius crosses the vertical run (y ≈ 103), so the outer run is radial, like the bezel ticks next to it. The band separators keep the original flare slope. The complications still use y 110 as their reference line.
 - **Complications** use one box rule everywhere, so any metric can go in any slot:
   - Every icon is drawn centred in the same 32px box. Drawings differ in size (heart 22px tall, UV 30px).
   - Every value sits in the same box, from the digits' top to a comma's bottom, so "12,486" and "7" take the same space.
@@ -42,7 +42,7 @@ The decisions behind the layout, so future changes keep the same logic. All numb
 - Six gauges:
   - The corner gauges start next to the top- or bottom-middle section and fill outward toward the band.
   - The bottom-middle gauge fills left to right, and the top-middle gauge right to left.
-- **Whole-degree ticks:** the firmware truncates arc angles to whole degrees, and arcs under 1° don't draw. So each tick is exactly 1° wide (about 4px at the rim). Each tick covers the degree on the side away from the nearer centre-line point (12 or 6 o'clock), so the bezel is symmetric left/right and top/bottom: the ticks either side of both markers sit 2.5° from them. A single whole-degree grid can't be symmetric with 2° spacing and 1° ticks, which is why the halves differ. They only meet at the band, where there are no ticks. Early builds asked for `c ± 0.32°`, and every tick was truncated the same way. That shifted them 0.5° anticlockwise, so the tick right of north crowded the marker.
+- **Whole-degree ticks:** the firmware truncates arc angles to whole degrees, and arcs under 1° don't draw. So each tick is exactly 1° wide (about 4px at the rim). Each tick covers the degree on the side away from the nearer centre-line point (12 or 6 o'clock), so the bezel is symmetric left/right and top/bottom: the ticks either side of both markers sit 2.5° from them. A single whole-degree grid can't be symmetric with 2° spacing and 1° ticks, which is why the halves differ. They only meet at the band, where there are no ticks.
 - **Corner gauges** have one more tick at their divider end, so their gap to the divider (about 2.1°) is close to the middle gauges' (2.9°) instead of 4.1°.
 - **Markers:** triangles at north, south and the four diagonals (45.5° and mirrored, with the ticks either side removed). Each is brass until its gauge's fill passes it, then takes the gauge's colour. They're images, because a triangle built from whole-degree arcs is blocky.
 
@@ -68,4 +68,6 @@ Both designs were locked on 2026-10-18 and the code for the alternatives was rem
 - Grey separators, the original brass fade to near-black at the ends, no extra corner tick, the earlier divider bend and angle (248.1°).
 - Roboto Regular for the time, a larger weekday and month, white time digits, and value boxes without the comma's depth.
 - Never built: Barlow Condensed as the font, and a colour tint fading into each section.
+- Time and condition spread with three equal gaps, the time moving to the centre when no slot shows weather.
+- A 152px band flaring at 13°, with wider gauge gaps (16 ticks each).
 - An early layout: date top-middle, weather in the band, five complications and a brass compass scale.

@@ -151,8 +151,9 @@ def weather_svg(kind):
         return _cloud("#C9D3DD", -4) + '<g stroke="#AEB8C4" stroke-width="2" stroke-linecap="round"><path d="M3 20h14M7 23h14"/></g>'
     if kind == "dust":
         return SMALL_SUN.replace("#FFC23D", "#D9A85C") + '<g stroke="#D9A85C" stroke-width="2" stroke-linecap="round"><path d="M3 15h13a2.5 2.5 0 1 0-2.5-2.5M3 19h17a2.5 2.5 0 1 1-2.5 2.5M3 23h9"/></g>'
-    # unknown
-    return _cloud("#5C6670") + '<text x="13" y="19.5" font-family="sans-serif" font-size="8" font-weight="700" fill="#000" text-anchor="middle">?</text>'
+    # unknown: a drawn question mark, since text would take whatever font the machine has
+    return (_cloud("#5C6670") + '<path fill="none" stroke="#000" stroke-width="1.35" stroke-linecap="round" d="M11.4 14.9a1.65 1.65 0 1 1 2.6 1.35c-.65.45-1 .8-1 1.45"/>'
+            '<circle cx="13" cy="19.45" r=".8" fill="#000"/>')
 
 
 # ----------------------------------------------------------------------------- rendering

@@ -1,8 +1,8 @@
 # Twisted Sextant: store listing
 
-**Name:** Twisted Sextant (all languages)
-**Category:** Digital / data
-**Supported devices:** round Zepp OS watches on API level 4.2 or later (480×480 and 466×466), designed for the Amazfit Balance 3
+- **Name:** Twisted Sextant (all languages)
+- **Category:** Digital / data
+- **Supported devices:** round Zepp OS watches on API level 4.2 or later (480×480 and 466×466), designed for the Amazfit Balance 3
 
 ## Short description
 

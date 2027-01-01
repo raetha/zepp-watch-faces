@@ -1,11 +1,31 @@
 # Changelog: Sextant
 
-All notable changes to the Sextant watch face. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
-[Semantic Versioning](https://semver.org/). The version here must match
-`version.name` in `app.json`; bumping it is what publishes a release.
+All notable changes to the Sextant watch face. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow [Semantic Versioning](https://semver.org/). The version here must match `version.name` in `app.json`; bumping it is what publishes a release.
 
 ## [Unreleased]
+
+## [1.1.1] - 2026-12-31
+
+### Changed
+
+- Less work for the watch: a refresh redraws only what changed, and the always-on screen no longer listens to the health sensors.
+- The Color and Mono labels in the editor are a little larger.
+
+### Fixed
+
+- Body temperature shows. It always read "--".
+- Blood oxygen shows the newest reading, whether the watch took it by itself or you did. It stayed on the last one taken by hand.
+- Tapping blood oxygen opens its app.
+- Training load and recovery time show "--" when the watch has no figure for them, not 0.
+- Night mode where the sun sets after midnight (the far north in summer): the face stayed red all day, and the sunrise/sunset complication showed the wrong one.
+- Heart rate shows each new measurement straight away wherever it is. With resting heart rate in a slot before it, it could be up to a minute behind.
+- A distance just under 10 km or miles shows as "10.0", not "10.00".
+
+### Internal
+
+- Release tags no longer have a "v" before the version (`sextant-1.1.1`, not `sextant-v1.1.1`); earlier releases keep their tags.
+- The license names the copyright holder as Elias Hunt (raetha).
+- Built with Zeus 1.10.3.
 
 ## [1.1.0] - 2026-10-19
 

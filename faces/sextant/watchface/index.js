@@ -1,5 +1,5 @@
 /**
- * Copyright (c) 2026 raetha. Licensed CC BY-NC-SA 4.0 (see faces/sextant/LICENSE).
+ * Copyright (c) 2026 Elias Hunt (raetha). Licensed CC BY-NC-SA 4.0 (see faces/sextant/LICENSE).
  *
  * Sextant: the shared face code (sextant.js) with this face's generated layout.
  */
