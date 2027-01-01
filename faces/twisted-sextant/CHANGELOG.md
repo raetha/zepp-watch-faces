@@ -4,6 +4,10 @@ All notable changes to the Twisted Sextant watch face. Format: Keep a Changelog;
 
 ## [Unreleased]
 
+### Added
+
+- Lactate threshold heart rate and lactate threshold pace, for the bottom-middle slot (the watch fills these in itself, so they can't turn for the corners). They're in the editor as Threshold HR and Threshold pace on watches with Zepp OS API level 4.4 or later. On older ones, such as the round Active 2, the face works as before, without these two.
+
 ## [1.1.1] - 2026-12-31
 
 ### Changed
