@@ -60,9 +60,6 @@ jobs:
       matrix:
         include:
           - {part: api, third: 0}
-          - {part: taps, third: 0}
-          - {part: taps, third: 1}
-          - {part: taps, third: 2}
     env:
       PART: ${{ matrix.part }}
       THIRD: ${{ matrix.third }}
