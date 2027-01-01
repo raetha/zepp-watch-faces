@@ -32,9 +32,9 @@ new)
   xdotool search --name '.*' getwindowgeometry 2>/dev/null | head -20 || true
   sleep 10; grabs new-boot || docker exec sim sh -c 'which import xwd scrot ffmpeg xdotool x11vnc'
   python3 tools/simcheck/gen.py 5.0
-  for f in sextant probe-click; do (cd faces/$f && zeus build >/dev/null); python3 "$(python3 -c 'import zepp_devkit,os;print(os.path.dirname(zepp_devkit.__file__))')/emu/prepare.py" faces/$f /tmp/$f.zip --device-source 11141376; done
+  for f in sextant probe-click probe-router; do (cd faces/$f && zeus build >/dev/null); python3 "$(python3 -c 'import zepp_devkit,os;print(os.path.dirname(zepp_devkit.__file__))')/emu/prepare.py" faces/$f /tmp/$f.zip --device-source 11141376; done
   docker logs sim > /tmp/before.log 2>&1 || true
-  for f in sextant:1131924 probe-click:1129901; do node tools/simcheck/new.mjs install /tmp/${f%:*}.zip ${f#*:}; sleep 6; grabs new-${f%:*}; done
+  for f in sextant:1131924 probe-click:1129901 probe-router:1129902; do node tools/simcheck/new.mjs install /tmp/${f%:*}.zip ${f#*:}; sleep 6; grabs new-${f%:*}; done
   cat $(find /tmp/sim/logs -type f) | tr -d '\000' | grep -aE 'PROBE|API_LEVEL|TypeError|ReferenceError' | cut -c1-260 | head -150
   docker logs sim 2>&1 | tr -d '\000' | grep -aE 'PROBE|API_LEVEL|TypeError|ReferenceError' | cut -c1-260 | head -150 ;;
 esac

@@ -7,6 +7,7 @@ mkdir -p /tmp/sim/logs /tmp/.X11-unix; cd /tmp/sim
 (curl -fsSL -o d.zip $b/${1:-2af575c0d60f140d92a0118adeddb9be}.zip && unzip -q d.zip -d dev) &
 wait
 dir=$(dirname "$(find "$PWD/dev" -name '*.elf')")
+chmod -R a+rwX "$dir"; chmod a+x "$dir"/*.elf; ls -la "$dir"
 docker run -d --name sim --privileged --security-opt seccomp=unconfined --shm-size 1g -p 17833:17833 -p 6080:6080 -p 5901:5901 \
   -v /tmp/.X11-unix:/tmp/.X11-unix -v "$dir":/opt/zepp-simulator/binary -v /tmp/sim/logs:/var/log/zepp-simulator \
   -e DISPLAY=:99 -e NOVNC_PORT=6080 -e VNC_PORT=5901 -e SCREEN_WIDTH=480 -e SCREEN_HEIGHT=500 -e SCREEN_DEPTH=24 \

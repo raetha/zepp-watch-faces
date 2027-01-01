@@ -65,3 +65,15 @@ face("probe-router", 1129902, GRID % (json.dumps(APPS), "false", '''
     const w = ui.createWidget(ui.widget.IMG, { x, y, w: 54, h: 58, src: 'hit.png', show_level: ui.show_level.ONLY_NORMAL });
     w.addEventListener(ui.event.CLICK_UP, () => { say('launch', n); try { router.launchApp({ appId: app, native: true }); } catch (e) { say('launch ' + n, `ERR ${e}`); } });'''))
 Path("tools/simcheck/names.json").write_text(json.dumps({"probe-click": TYPES, "probe-router": APPS}))
+
+# the 1.0 way: no @zos imports, hmUI as a global, apiVersion 1.0
+face("probe-old", 1129903, "")
+j = json.loads(Path("faces/probe-old/app.json").read_text())
+j["runtime"]["apiVersion"] = {"compatible": "1.0.0", "target": "1.0.1", "minVersion": "1.0.0"}
+Path("faces/probe-old/app.json").write_text(json.dumps(j, indent=1))
+old = PROBE.replace("export function", "function").replace("device.get", "hmSetting.get").replace("ui.", "hmUI.").replace("router.launchApp", "hmApp.startApp").replace("Object.keys(router).filter((k) => k.indexOf('SYSTEM_APP') === 0).map((k) => `${k.slice(11)}:${router[k]}`)", "Object.keys(hmApp)")
+Path("faces/probe-old/watchface/index.js").write_text(old + """
+WatchFace({ onInit() {}, build() { console.log('PROBE raw=old face built'); try { probe(); } catch (e) { console.log('PROBE err=' + e); }
+  const t = hmUI.createWidget(hmUI.widget.TEXT, { x: 60, y: 200, w: 360, h: 60, text: 'OLD API', text_size: 40, color: 0xffffff });
+}, onDestroy() {} });
+""")
