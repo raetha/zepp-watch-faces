@@ -29,11 +29,12 @@ Zepp OS watch faces for the Amazfit Balance 3 (480×480 round). Sextant is the f
 - Network allowlist needed: `*.zepp.com` and `*.huami.com`. That covers Zeus builds, `upload-cdn.zepp.com` (emulator and firmware) and `upload-cdn.huami.com` (device list). Node's `fetch` ignores the proxy, so the tools download with `curl`.
 - Loop: `zepp-devkit emu start`, then `install <face>`, then `set k=v …`, then `shot out.png`. Look at the PNG.
 - `npm run screenshots -- <face>` retakes the README screenshots (about 7 minutes) from `faces/<face>/emu-shots.json`.
+- For a quick look, and for API levels above 4.2, there's a second emulator that starts in 10 seconds: `zepp-devkit emu setup --docker`, `emu start --docker`, same commands after that. Steps, calories, heart rate and battery don't reach the faces there, so screenshots and sensor checks stay on the first one (`docs/development.md` → "The second emulator").
 - The emulated watch has quirks (buttons, scrolling, screen timeout, settings applying at the minute tick). They're documented in `docs/development.md` → "Testing on the emulator", so read that before scripting new interactions.
 
 ## Hard-won facts (details in docs/development.md)
 
-- Faces are on API level 4.2 (`@zos/*` modules) and stay there (January 1, 2027): the only newer data a face can show is the lactate threshold (4.4), which the editor offers only on watches that have it (`onThisWatch()` in `lib/js/metrics.js`), and asking for more would drop the round Active 2. Both faces run unchanged on 5.0 (Zepp's second emulator; zepp-devkit's `docs/backlog.md`). Raise it with the first feature that needs it.
+- Faces are on API level 4.2 (`@zos/*` modules) and stay there (January 1, 2027): the only newer data a face can show is the lactate threshold (4.4), which the editor offers only on watches that have it (`onThisWatch()` in `lib/js/metrics.js`), and asking for more would drop the round Active 2. Both faces run unchanged on 5.0 (Zepp's second emulator). Raise it with the first feature that needs it.
 - `DEMO_VALUES` (a generator override) fakes sensor readings for mock-ups, since the emulator feeds only a few.
 - Both designs are locked: there are no switches for alternative designs. Try ideas with `SEXTANT_OVERRIDES` mock-ups; the dropped alternatives are listed in `faces/sextant/docs/design.md` (their code isn't kept).
 - Packages cover every round watch on API 4.2+: 480×480 and 466×466. The Active 2 image checks the 466 build (`docs/development.md` → "Other screen sizes"). The emulator's always-on screen gets no weather data.

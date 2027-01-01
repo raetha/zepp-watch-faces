@@ -183,6 +183,22 @@ zepp-devkit emu install sextant && zepp-devkit emu shot a2.png
 
 `ZEPP_DEVICE_SOURCE` picks the `.zab`'s package for that model (any device ID in its group works). On a fresh Active 2 watch the face shows straight after `install` with a `key backspace` or two, but `enable-aod`'s taps are laid out for the Balance 2, so the always-on screen there needs setting by hand. 466-wide screens pad each framebuffer row to 1400 bytes; `shot` corrects for that.
 
+### The second emulator (API level 5.0)
+
+Zepp's simulator also has an emulator that runs in Docker: one generic watch per screen size, with what API levels 4.4 and 5.0 add, ready in about 10 seconds. Use it for a quick look at a layout, the editor or a tap, and for anything above 4.2. It came with zepp-devkit 0.4.0; until `tools/requirements.txt` pins that, `pip install "zepp-devkit @ git+https://github.com/raetha/zepp-devkit@dev"`. It needs Docker, `xdotool` and `upload-cdn.zepp.com`, none of QEMU's libraries.
+
+```bash
+zepp-devkit emu setup --docker                        # once, about a minute
+zepp-devkit emu start --docker --time 2026-10-15T10:08:00
+zepp-devkit emu install sextant                       # then shot, tap, set ... as above
+zepp-devkit emu stop                                  # back to the QEMU emulator
+```
+
+**It doesn't replace the QEMU emulator** (looked at on January 1, 2027, simulator 2.1.4). zepp-devkit's README compares the two; for the faces it comes down to this:
+- **Steps, calories and heart rate read 0 and the battery 50, whatever `set` says,** because the faces read them through `@zos/sensor`. So the README screenshots, and anything about those values, stay with QEMU. Bound widgets do get their values, except the heart rate ("--"). That includes the weather.
+- **It isn't a watch on 4.2.** Code that needs a newer level works there even when it wouldn't on an older watch, so check "does it still work on 4.2" on the QEMU Balance 2 and Active 2.
+- **The 466×466 editor needs `install sextant --as-built`:** the swapped-in PNGs are the 480 ones, too big for its boxes, which then come out empty. The same happens on QEMU's Active 2; the package people install is fine. With `--as-built` the dark blue band looks green, which the PNGs don't show.
+
 ### What the emulator confirmed (October 2026)
 
 - **Packages:** a `.zab` holds one `.zpk` per screen and chip. The wrong one still installs, but looks slightly small and anchored top-left (the 454×454 build on a 480×480 watch is about 5% small). `zepp-devkit extract-zpk` picks the package by device ID, defaulting to the Balance 3 (11141376).
@@ -305,3 +321,4 @@ Reviewed at each full review (`docs/audits.md`); what was last looked at:
 | Zepp's device list | December 31, 2026: the Balance 3 is on API level 5.0, the round Active 2 on 4.2 | [device list](https://docs.zepp.com/docs/reference/related-resources/device-list/) |
 | Zepp's own skills | commit 4c9b522 (December 31, 2026): none installed, the useful parts are in the owner's `zepp-os` skill, which says how to compare again | [zepp-health/zeppos-skills](https://github.com/zepp-health/zeppos-skills) |
 | Emulator images | the Balance 2 is the closest to the Balance 3 | `upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json` (`zepp-devkit emu setup` reads it) |
+| The Docker emulator | simulator 2.1.4 (January 1, 2027): doesn't feed the faces' sensors, so both stay in use | what would let it take over: zepp-devkit's `docs/backlog.md` |
