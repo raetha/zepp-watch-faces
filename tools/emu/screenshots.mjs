@@ -71,7 +71,8 @@ for (const [ri, run] of plan.runs.entries()) {
   emu('start', '--time', run.time);
   const base = { ...plan.values, ...run.values };
   const set = (values) => emu('set', ...Object.entries(values).map(([k, v]) => `${k}=${v}`));
-  if (run.values) set(base);
+  // with other weather, since the watch only draws the weather again when it changes
+  if (run.values) set({ ...base, weather: 3, temp: 25 });
   emu('install', face);
   set(base);
   for (const step of run.steps) {
