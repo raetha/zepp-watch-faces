@@ -2,6 +2,8 @@
 
 Zepp OS watch faces for the Amazfit Balance 3 (480×480 round). Sextant is the first face; Twisted Sextant is Sextant's code and generator with overrides (`faces/twisted-sextant/design/variant.json`), so changes to Sextant apply to both. The canonical guide is `docs/development.md`, so read it before changing anything. This file is the short version of what a new session needs.
 
+**Load the owner's `zepp-os` skill first.** It holds what every Zepp OS project shares: API levels, sensors, widgets, the always-on screen, the emulator, test builds, Zepp's store rules, and where we differ from Zepp's own advice (importing `@zos/*` modules is on purpose). What's below is only this repository's. A fact that would hold in the other Zepp projects goes into the skill (its first section says how), not here. Without the skill, `docs/development.md` and zepp-devkit's README have the same facts.
+
 ## How we work
 
 - Sessions push to this repo; if a session can't, ask the owner for push access (no zip packages).
@@ -31,20 +33,14 @@ Zepp OS watch faces for the Amazfit Balance 3 (480×480 round). Sextant is the f
 
 ## Hard-won facts (details in docs/development.md)
 
-- A `.zab` holds one `.zpk` per screen and chip. `zepp-devkit extract-zpk` picks by device ID (Balance 3 = 11141376), not the first one.
-- The emulator can't decode `zeus build`'s compressed images. `zepp-devkit emu install` swaps the PNGs back in.
 - Faces are on API level 4.2 (`@zos/*` modules) and stay there (January 1, 2027): nothing newer levels add would show on a face, and asking for 5.0 would drop the round Active 2. Both faces run unchanged on 5.0 (Zepp's second emulator; zepp-devkit's `docs/backlog.md`). Raise it with the first feature that needs it.
-- Face code can't read floors, the current weather, UV, humidity or air quality at any API level. They're bound widgets (`TEXT_FONT` / `IMG_LEVEL` with a data type).
-- The emulator only feeds test values to steps, calories, heart rate and battery reads; the other sensors read 0 there. `DEMO_VALUES` (a generator override) fakes readings for mock-ups.
+- `DEMO_VALUES` (a generator override) fakes sensor readings for mock-ups, since the emulator feeds only a few.
 - Both designs are locked: there are no switches for alternative designs. Try ideas with `SEXTANT_OVERRIDES` mock-ups; the dropped alternatives are listed in `faces/sextant/docs/design.md` (their code isn't kept).
 - Packages cover every round watch on API 4.2+: 480×480 and 466×466. The Active 2 image checks the 466 build (`docs/development.md` → "Other screen sizes"). The emulator's always-on screen gets no weather data.
 - Editor type numbers come from `METRIC_TYPE` in `lib/js/metrics.js` and must never change; append new metrics.
-- Text boxes must sit on whole pixels. Arc `radius` is the centre of the stroke.
-- Arc angles are truncated to whole degrees, and arcs under 1° don't draw. Ticks use `geometry.tick_arc()`.
-- Edit mode shows only `ONLY_EDIT` widgets and the edit groups, in creation order.
-- Test builds only appear under the Zepp app's Developer Mode when installed from a real `zeus preview` upload (`zepp-devkit preview`, run by CI with the `ZEPP_*` secrets) under a Console-registered DEV app ID (`DEV_APPIDS` in `tools/make_dev_variant.py`). Our own `.zpk` QR codes install but never get listed; they're only the test page's fallback. Previews expire after 7 days; a scheduled run every 3 days re-uploads them even when nothing changed, because there must always be one that installs (the owner's rule) and fails when the upload does (expired login). Never print the Zepp app's log publicly or run `zeus bridge` in CI, and never handle the Zepp token in a chat or sandbox.
+- Ticks use `geometry.tick_arc()`, because the firmware cuts arc angles to whole degrees.
+- Test builds use Console-registered DEV app IDs (`DEV_APPIDS` in `tools/make_dev_variant.py`), uploaded by CI with `zepp-devkit preview` and the `ZEPP_*` secrets; our own `.zpk` QR codes are only the test page's fallback. A scheduled run every 3 days re-uploads them even when nothing changed, because there must always be one that installs (the owner's rule), and fails when the upload does (expired login). Never print the Zepp app's log publicly or run `zeus bridge` in CI, and never handle the Zepp token in a chat or sandbox.
 - Scheduled runs use `main`'s workflow and requirements on `dev`'s faces and `tools/make_dev_variant.py`: a change to that script has to work with both until it's released.
-- A `HeartRate` sensor has `onLastChange`, not `onChange`; Pai, Sleep, Workout, BodyTemperature and Weather have no change event at all, so they refresh with the minute tick. The harness's stubs follow `@zeppos/device-types` and, where the two differ, the firmware: `BodyTemperature.getCurrent()` returns `{value, time}`, not the documented `{current, timeinterval}`, and on a watch the value is in hundredths of a °C (3350 is 33.5 °C). Log what a sensor returns on the emulator before relying on a field name.
-- `BloodOxygen.getCurrent()` holds only the last measurement taken by hand; the automatic ones are in `getLastFewHour()`.
+- The harness's stubs follow `@zeppos/device-types` and, where the two differ, the firmware (`BodyTemperature.getCurrent()` returns `{value, time}`). Metrics whose sensor has no change event refresh with the minute tick.
 - The sun can set after midnight (far north, summer), so never compare "after sunset or before sunrise" without checking which comes first (`isDay()` in `lib/js/sun.js`).
 - Shared Zepp tooling (DEV variants, previews, releases, packages, QR codes, the emulator) lives in raetha/zepp-devkit, pinned once in `tools/requirements.txt`: change it there, not here. This repo keeps its own settings and texts (`zepp-devkit.json`, `tools/make_dev_variant.py`, `tools/release_notes.py`, `tools/stores.py`, the pages).
