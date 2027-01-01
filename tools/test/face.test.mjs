@@ -125,6 +125,27 @@ for (const face of FACES) {
     assert.ok(!bound(old).includes('LTHR'));
   });
 
+  test(`${face}: its words follow the watch's language, and only the words`, async () => {
+    const s = scenario(face, 'day', null, { language: 2 });
+    const r = await run(face, s);
+    const shown = () => r.live().filter((w) => w.type === 'TEXT').map((w) => w.props.text);
+    const words = () => shown().filter((t) => /[A-Z]{3}|[\u4e00-\u9fff]/.test(t));
+    const places = () => r.live().filter((w) => w.type === 'TEXT')
+      .map(({ props: p }) => [p.x, p.y, p.w, p.h, p.text_size]);
+    const condition = () => r.live().find((w) => w.type === 'IMG_LEVEL' && /^desc/.test(w.props.image_array[0])).props.image_array;
+    const before = places();
+    assert.deepEqual(words(), ['THU', 'OCT', 'THU', 'OCT']);
+    for (const [language, date, image] of [[0, ['周四', '10月'], 'sc_5'], [1, ['週四', '10月'], 'tc_5'], [3, ['THU', 'OCT'], '5']]) {
+      s.language = language;                 // changed while the face runs: the next minute shows it
+      r.fire('TIME', 'onPerMinute');
+      assert.deepEqual(words(), [...date, ...date]);
+      assert.equal(condition()[5], `desc/color/${image}.png`);
+      assert.equal(condition().length, 29);
+      assert.deepEqual(places(), before);
+    }
+    assert.deepEqual(r.errors, []);
+  });
+
   test(`${face}: sunset switches to night, once`, async () => {
     const s = scenario(face, 'day');
     const r = await run(face, s);

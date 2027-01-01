@@ -16,7 +16,7 @@ The general steps are the owner's `repo-review` skill; this says what each means
    - **Sizes:** `layout.generated.js`, the asset count, the `.zpk` and `.zab` CI builds.
 6. **Quality bar.** Zepp's store rules, listed in `docs/store.md`, re-read at the source.
 7. **Upstream.** The table in `docs/development.md`: Zeus, the typings, the device list, the emulator images (a Balance 3 image means moving past API level 4.2).
-8. **Translations.** Every editor title and the store listing in English, Simplified and Traditional Chinese, worded as Zepp words them. The face's own words (weekdays, months, weather) are artwork, in English.
+8. **Translations.** Every editor title and the store listing in English, Simplified and Traditional Chinese, worded as Zepp words them. The same for the face's own words (weekdays, months, weather, `DATE_WORDS` and `WEATHER_ZH` in `faces/sextant/design/config.py`).
 9. **Documentation.** READMEs, `docs/`, listings, `CLAUDE.md`, comments; `[Unreleased]` read as release notes, for each face.
 10. **Leftovers.** Layout fields no code reads (the generator drops them), dead overrides, old DEV app IDs.
 11. **Refactoring.** Whether `sextant.js` and `assets.py` still fit two faces, and what a third would share.

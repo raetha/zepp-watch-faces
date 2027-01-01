@@ -5,6 +5,7 @@ Run:  python3 faces/sextant/design/generate.py   (or `npm run assets`)
 import json
 import math
 import shutil
+from itertools import product
 import numpy as np
 from PIL import Image, ImageDraw
 
@@ -357,24 +358,50 @@ def make_icons():
 
 
 # ============================================================================= weather condition text
+def zh_text(img, cx, ink_cy, text, lang, px, fill):
+    """Draw Chinese text with its characters' squares centred on ink_cy (supersampled image)."""
+    path = F.ZH_FONTS[lang]
+    missing = set(text) - set(map(chr, F.TTFont(path).getBestCmap()))
+    if missing:
+        raise ValueError(f"{path.name} lacks {''.join(sorted(missing))} (docs/development.md -> \"Chinese words\")")
+    ImageDraw.Draw(img).text((cx, ink_cy + F.ZH_EM_CENTRE * px * S), text, font=F.pil_font(str(path), px, S), fill=fill, anchor="ms")
+
+
 def make_desc_images(box):
     """One image per weather condition and theme, for an IMG_LEVEL bound to WEATHER_CURRENT.
 
     Face code can't read the current condition at any API level, but a bound IMG_LEVEL is
-    given it by the firmware, so the condition name is drawn as images."""
+    given it by the firmware, so the condition name is drawn as images. Returns, for each
+    language, where they go and their names by condition index. The Chinese images are only as
+    wide as their longest word, and conditions with the same word share one."""
     asc, desc = F.vmetrics(str(F.TEXT_FONT))
     px = K.DESC_PX
     line_h = (asc + desc) * px
     baseline = (box["h"] - line_h) / 2 + asc * px           # same placement as a TEXT widget
     f = F.pil_font(str(F.TEXT_FONT), px, S)
+    zw = 2 * math.ceil(max(len(t) for words in K.WEATHER_ZH.values() for t in words) * K.DESC_ZH_PX / 2 + 1)
+    places = dict(en=dict(x=int(round(box["x"])), y=box["y"], w=box["w"], h=box["h"],
+                          images=[str(i) for i in range(len(K.WEATHER))]))
+    for lang, words in K.WEATHER_ZH.items():
+        assert len(words) == len(K.WEATHER), lang
+        places[lang] = dict(x=round(K.C - zw / 2), y=box["y"], w=zw, h=box["h"],
+                            images=[f"{lang}_{words.index(t)}" for t in words])
     for theme in THEME_NAMES:
-        col = K.THEMES[theme]["desc"]
+        fill = K.THEMES[theme]["desc"] + (255,)
         for i, (_, text) in enumerate(K.WEATHER):
             img = Image.new("RGBA", (box["w"] * S, box["h"] * S), (0, 0, 0, 0))
             if text:
-                ImageDraw.Draw(img).text((img.width / 2, baseline * S), text, font=f, fill=col + (255,), anchor="ms")
+                ImageDraw.Draw(img).text((img.width / 2, baseline * S), text, font=f, fill=fill, anchor="ms")
             save(down(img), f"desc/{theme}/{i}.png")
-    return dict(x=int(round(box["x"])), y=box["y"], w=box["w"], h=box["h"])
+        for lang, words in K.WEATHER_ZH.items():
+            for i, text in enumerate(words):
+                if words.index(text) != i:
+                    continue
+                img = Image.new("RGBA", (zw * S, box["h"] * S), (0, 0, 0, 0))
+                if text:
+                    zh_text(img, img.width / 2, (baseline - F.cap_centre() * px) * S, text, lang, K.DESC_ZH_PX, fill)
+                save(down(img), f"desc/{theme}/{lang}_{i}.png")
+    return places
 
 
 # ============================================================================= layout maths
@@ -699,7 +726,8 @@ def build_layout(tm, bg_paths):
     if K.DEMO_VALUES:
         L["demo_values"] = K.DEMO_VALUES
     L["fixed_slots"] = {str(k): v for k, v in K.FIXED_SLOTS.items()}
-    L["weather_desc"] = [d for _, d in K.WEATHER]
+    L["weather_count"] = len(K.WEATHER)
+    L["words"] = K.DATE_WORDS
     L["font"] = "fonts/" + F.TEXT_FONT_SUBSET_NAME
     L["_notes"] = dict(side_value_x=side_x, width_99999=w99, gap_99999_to_divider=side_gap,
                        time_px=K.TIME_PX, time_gap_side=round(gh, 1), time_gap_vertical=round(gv, 1))
@@ -759,18 +787,24 @@ def make_edit_assets(L):
     # theme + night previews
     tw, th_ = L["theme_edit"]["w"], L["theme_edit"]["h"]
     fs = F.pil_font(str(F.TEXT_FONT), 22, S)                  # Zepp's minimum text size
-    for name, label, col in (("color", "COLOR", (214, 172, 96)), ("mono", "MONO", (230, 232, 236))):
+    for (lang, labels), (name, col) in product(K.EDIT_LABELS.items(), (("color", (214, 172, 96)), ("mono", (230, 232, 236)))):
         img = Image.new("RGBA", (tw * S, th_ * S), (0, 0, 0, 0))
         d = ImageDraw.Draw(img)
         d.ellipse([P(tw / 2 - 16), P(14), P(tw / 2 + 16), P(46)], fill=col + (255,))
-        d.text((img.width // 2, P(th_ - 16)), label, font=fs, fill=(244, 246, 248, 255), anchor="ms")
-        save(down(img), f"edit/preview_theme_{name}.png")
+        if lang == "en":
+            d.text((img.width // 2, P(th_ - 16)), labels[name], font=fs, fill=(244, 246, 248, 255), anchor="ms")
+        else:
+            zh_text(img, img.width / 2, P(th_ - 16) - F.cap_centre() * 22 * S, labels[name], lang, 22, (244, 246, 248, 255))
+        save(down(img), f"edit/preview_theme_{name}{'' if lang == 'en' else '_' + lang}.png")
     nw, nh = L["night_edit"]["w"], L["night_edit"]["h"]
     fm = F.pil_font(str(F.TEXT_FONT), 24, S)
-    for name, label, col in (("auto", "NIGHT MODE: AUTO", (232, 44, 26)), ("off", "NIGHT MODE: OFF", (150, 160, 172))):
+    for (lang, labels), (name, col) in product(K.EDIT_LABELS.items(), (("auto", (232, 44, 26)), ("off", (150, 160, 172)))):
         img = Image.new("RGBA", (nw * S, nh * S), (0, 0, 0, 0))
-        ImageDraw.Draw(img).text((img.width // 2, img.height // 2), label, font=fm, fill=col + (255,), anchor="mm")
-        save(down(img), f"edit/preview_night_{name}.png")
+        if lang == "en":
+            ImageDraw.Draw(img).text((img.width // 2, img.height // 2), labels[name], font=fm, fill=col + (255,), anchor="mm")
+        else:
+            zh_text(img, img.width / 2, img.height / 2, labels[name], lang, 24, col + (255,))
+        save(down(img), f"edit/preview_night_{name}{'' if lang == 'en' else '_' + lang}.png")
 
 
 # ============================================================================= main
@@ -782,7 +816,8 @@ def generate():
         if child.name in ("icon.png", "cover.png"):
             continue
         shutil.rmtree(child) if child.is_dir() else child.unlink()
-    F.write_watch_font(OUT / "fonts" / F.TEXT_FONT_SUBSET_NAME)
+    F.write_watch_font(OUT / "fonts" / F.TEXT_FONT_SUBSET_NAME, zh_scale=K.DATE_ZH_PX / K.DATE_SMALL_PX, zh_chars={
+        lang: "".join(w["weekdays"] + w["months"]) for lang, w in K.DATE_WORDS.items() if lang in F.ZH_FONTS})
     K.TIME_PX = solve_time_px()
     bg = make_backgrounds()
     tm = make_time_digits()

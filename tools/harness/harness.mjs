@@ -175,6 +175,7 @@ export async function runFace(face, scenario) {
       TEMPERATURE_UNIT_CENTIGRADE: 0, TEMPERATURE_UNIT_FAHRENHEIT: 1,
       getTemperatureUnit: () => (scenario.imperial ? 1 : 0),
       getSleepTarget: () => 480,
+      getLanguage: () => (scenario.language === undefined ? 2 : scenario.language),   // 0 zh-CN, 1 zh-TW, 2 en-US
       getTimeFormat: () => (scenario.is12h ? 0 : 1),
       getDistanceUnit: () => (scenario.imperial ? 1 : 0),
     },
@@ -215,7 +216,7 @@ export async function runFace(face, scenario) {
     if (h[zos.ui.event.CLICK_UP]) h[zos.ui.event.CLICK_UP](point);
   };
   return {
-    errors, widgets: live, listeners, launched, calls, compass, watchface, fire, clock,
+    errors, widgets: live, live: () => widgets.filter((w) => w.alive), listeners, launched, calls, compass, watchface, fire, clock,
     delegate: alive.find((w) => w.type === 'WIDGET_DELEGATE').props,
     /** Tap (press for ms) the complication areas, in slot order. */
     taps: alive.filter((w) => handlers.has(w)).map((w) => (point = { x: w.props.x, y: w.props.y }, ms = 0) => tap(w, point, ms)),

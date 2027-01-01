@@ -208,6 +208,37 @@ WEATHER = [
 ]
 
 
+# ----------------------------------------------------------------------------- Chinese
+# The face's own words in Simplified ("sc") and Traditional ("tc") Chinese, shown when the watch
+# is set to either; every other language gets English. The layout is the same in all three: only
+# the size of the Chinese characters is set here. Every character has to be in
+# fonts/NotoSans*-subset.ttf (docs/development.md -> "Chinese words").
+DATE_ZH_PX = 28                           # weekday and month characters, beside 32px digits
+DESC_ZH_PX = 22                           # condition text (Zepp's minimum text size)
+DATE_WORDS = {
+    "en": dict(weekdays=["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+               months=["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]),
+    "sc": dict(weekdays=["周" + d for d in "一二三四五六日"], months=[f"{m}月" for m in range(1, 13)]),
+    "tc": dict(weekdays=["週" + d for d in "一二三四五六日"], months=[f"{m}月" for m in range(1, 13)]),
+}
+# Zepp's own words (the Chinese edition of the table above), by condition index like WEATHER.
+# As in English, 25 (unknown) is blank and the night ones drop "at night".
+WEATHER_ZH = {
+    "sc": ["多云", "阵雨", "阵雪", "晴", "阴", "小雨", "小雪", "中雨", "中雪", "大雪", "大雨", "沙尘暴", "雨夹雪", "雾", "霾",
+           "雷阵雨", "暴雪", "浮尘", "特大暴雨", "雨加冰雹", "雷阵雨伴有冰雹", "大暴雨", "扬尘", "强沙尘暴", "暴雨", "",
+           "多云", "阵雨", "晴"],
+    "tc": ["多雲", "陣雨", "陣雪", "晴", "陰", "小雨", "小雪", "中雨", "中雪", "大雪", "大雨", "沙塵暴", "雨夾雪", "霧", "霾",
+           "雷陣雨", "暴雪", "浮塵", "特大暴雨", "雨加冰雹", "雷陣雨伴有冰雹", "大暴雨", "揚塵", "強沙塵暴", "暴雨", "",
+           "多雲", "陣雨", "晴"],
+}
+# labels drawn on the editor's theme and night-mode boxes
+EDIT_LABELS = {
+    "en": dict(color="COLOR", mono="MONO", auto="NIGHT MODE: AUTO", off="NIGHT MODE: OFF"),
+    "sc": dict(color="彩色", mono="单色", auto="夜间模式：自动", off="夜间模式：关"),
+    "tc": dict(color="彩色", mono="單色", auto="夜間模式：自動", off="夜間模式：關"),
+}
+
+
 # ----------------------------------------------------------------------------- overrides
 # SEXTANT_OVERRIDES='{"VALUE_PX": 42}' python3 design/generate.py
 # builds a variant without editing this file (used for side-by-side mock-ups).
