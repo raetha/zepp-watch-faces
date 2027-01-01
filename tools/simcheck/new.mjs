@@ -25,4 +25,4 @@ if (cmd === 'set') { // the values Zepp's simulator sends (zepp-devkit emu.mjs h
   const body = '{' + Object.entries(v).map(([k, x]) => `vcfg_${k}|${Array.isArray(x) ? x[0] : 'int32'}|${Array.isArray(x) ? x[1] : x}\r\n`).join('') + '}';
   ws.send(JSON.stringify({ method: 'Config', vconfig: 'buffer' }).replace('buffer', body));
 }
-await sleep(cmd === 'level' || cmd === 'rest' ? 1000 : 2000); ws.close(); process.exit(0);
+await sleep(cmd === 'face' || cmd === 'level' ? 700 : 2000); ws.close(); process.exit(0);

@@ -38,5 +38,5 @@ new)
   cat $(find /tmp/sim/logs -type f) | tr -d '\000' | grep -aE 'PROBE|API_LEVEL|TypeError|ReferenceError' | cut -c1-260 | head -150
   docker logs sim 2>&1 | tr -d '\000' | grep -aE 'PROBE|API_LEVEL|TypeError|ReferenceError' | cut -c1-260 | head -150 ;;
 newtests)
-  bash tools/simcheck/new-tests.sh ;;
+  timeout 400 bash tools/simcheck/new-tests.sh || { echo "ENDED $?"; tail -c 1500 /tmp/sim/logs/simulator.log | tr -d '\000'; docker ps -a; } ;;
 esac
