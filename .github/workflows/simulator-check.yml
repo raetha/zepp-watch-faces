@@ -5,25 +5,44 @@ on:
     branches: [try/simulator-2.1.4]
 permissions:
   contents: read
+env:
+  NODE_OPTIONS: --no-deprecation
+  ZEPP_SIM_DEB: https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet/20261229/simulator_2.1.4_linux_amd64.deb
 jobs:
-  app:
+  faces:
+    if: contains(github.event.head_commit.message, '[faces]')
     runs-on: ubuntu-24.04
-    steps:
-      - name: The messages and settings 2.1.4 uses with the new emulator
+    strategy:
+      fail-fast: false
+      matrix:
+        face: [sextant, twisted-sextant]
+        model: [Balance2, Active 2]
+    env:
+      ZEPP_EMU_MODEL: ${{ matrix.model }}
+    steps: &setup
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install
         run: |
-          curl -fsSL -o s.deb https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet/20261229/simulator_2.1.4_linux_amd64.deb
-          mkdir x; dpkg-deb -x s.deb x
-          npx --yes @electron/asar@3.4.1 extract x/opt/simulator/resources/app.asar app 2>/dev/null
-          cd app/build/electron
-          find . -name '*.js' -exec sed -i '/^\/\/# sourceMappingURL/d' {} +
-          ls modules modules/docker-emulator
-          echo "==== messages"; grep -rnE "method: ?['\"]|method\"|apiLevel|api_level|17833|7833|/SIMULATOR|BINARY_DIR|SCREEN_|IMAGE_NAME|'up'|lyon" --include=*.js . | grep -v '/page/assets/' | cut -c1-230 | head -150
-          echo "==== names"; grep -nE "111413|110758|Balance ?(3|U)" -r constant | cut -c1-200 | head
-      - name: The device the images say they are
-        run: |
-          for p in 480x480:2af575c0d60f140d92a0118adeddb9be lyon:12a3604081a95700369fb06a7bc07fc7; do
-            curl -fsSL -o d.zip https://upload-cdn.zepp.com/zeppos/simulator/docker/${p#*:}.zip; unzip -q -o d.zip -d d_${p%%:*}; rm d.zip
-            e=$(find d_${p%%:*} -name '*.elf'); echo "== $p $(stat -c %s "$e")"
-            strings -n 5 "$e" | grep -E '^Amazfit|^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$|^[45]\.[0-9]$|20(25|26)-[0-9]{2}|API_LEVEL|apiLevel|(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [A-Z][a-z]{2} .*202' | sort -u | head -60
-            strings -n 5 "$e" | grep -iE 'milan|lyon|geneva|paris|balance_?3|trex|cheetah' | sort -u | head -30
-          done
+          sudo apt-get update -q >/dev/null && sudo apt-get install -y -q libcairo2 libvte-2.91-0 libaio1t64 libsdl2-2.0-0 xvfb xdotool imagemagick >/dev/null
+          pip install -q -r tools/requirements.txt; npm ci >/dev/null; npm install -g @zeppos/zeus-cli@1.10.3 2>&1 | tail -1
+      - name: Check
+        env:
+          FACE: ${{ matrix.face }}
+          MODEL: ${{ matrix.model }}
+        run: bash tools/simcheck/job.sh "$GITHUB_JOB"
+  old:
+    if: contains(github.event.head_commit.message, '[old]')
+    runs-on: ubuntu-24.04
+    steps: *setup
+  new:
+    if: contains(github.event.head_commit.message, '[new]')
+    runs-on: ubuntu-24.04
+    steps: *setup
