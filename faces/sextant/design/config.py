@@ -110,6 +110,8 @@ METRICS = {
     "vo2max":   ("VO2 max",        "#4DD0E1", False),
     "trainload": ("Training load", "#FFD54F", False),
     "recovery": ("Recovery time",  "#81C784", False),
+    "lthr":     ("Threshold HR",   "#F48FB1", False),
+    "ltpace":   ("Threshold pace", "#DCE775", False),
     "altitude": ("Altitude",       "#BCAAA4", False),
     "pressure": ("Air pressure",   "#90A4AE", False),
     "compass":  ("Compass",        "#E6C27A", False),
@@ -123,7 +125,8 @@ TITLES_ZH = {
     "heart": ("心率", "心率"), "resting": ("静息心率", "靜息心率"), "spo2": ("血氧", "血氧"),
     "stress": ("压力", "壓力"), "bodytemp": ("体温", "體溫"), "sleep": ("睡眠", "睡眠"),
     "sleepscore": ("睡眠评分", "睡眠評分"), "vo2max": ("最大摄氧量", "最大攝氧量"),
-    "trainload": ("训练负荷", "訓練負荷"), "recovery": ("恢复时间", "恢復時間"), "weather": ("天气", "天氣"),
+    "trainload": ("训练负荷", "訓練負荷"), "recovery": ("恢复时间", "恢復時間"),
+    "lthr": ("乳酸阈心率", "乳酸閾心率"), "ltpace": ("乳酸阈配速", "乳酸閾配速"), "weather": ("天气", "天氣"),
     "forecast": ("今日预报", "今日預報"), "uvi": ("紫外线", "紫外線"), "humidity": ("湿度", "濕度"),
     "aqi": ("空气质量", "空氣品質"), "altitude": ("海拔", "海拔"), "pressure": ("气压", "氣壓"),
     "compass": ("指南针", "指南針"), "sun": ("日出日落", "日出日落"), "moon": ("月相", "月相"),
@@ -168,10 +171,14 @@ THEMES = {
 BATTERY_COLORS = {"high": "#3DDC84", "mid": "#FFB03D", "low": "#FF4D5E"}
 
 # weather condition index (Zepp OS) -> (icon kind, description)
+# The words are Zepp's own, so that none names a neighbouring condition: the table in
+# zepp-health/zeppos-docs, docs/reference/device-app-api/newAPI/sensor/Weather.mdx. Shortened:
+# 7 and 8 (Moderate Rain, Moderate Snow), 12 (Rain and Snow), 14 (Hazy), and the night ones.
+# 28 is Zepp's "Sunny Nighttime". Widest: 18, 227px of the 260px box.
 WEATHER = [
-    ("partly_day", "PARTLY CLOUDY"),      # 0
+    ("partly_day", "CLOUDY"),             # 0
     ("shower", "SHOWERS"),                # 1
-    ("snow_light", "SNOW FLURRIES"),      # 2
+    ("snow_light", "SNOW SHOWERS"),       # 2
     ("sunny", "SUNNY"),                   # 3
     ("overcast", "OVERCAST"),             # 4
     ("rain_light", "LIGHT RAIN"),         # 5
@@ -180,25 +187,56 @@ WEATHER = [
     ("snow", "SNOW"),                     # 8
     ("snow_heavy", "HEAVY SNOW"),         # 9
     ("rain_heavy", "HEAVY RAIN"),         # 10
-    ("dust", "DUST STORM"),               # 11
+    ("dust", "SANDSTORM"),                # 11
     ("sleet", "SLEET"),                   # 12
     ("fog", "FOG"),                       # 13
     ("fog", "HAZE"),                      # 14
     ("thunder", "T-STORMS"),              # 15
     ("snow_heavy", "SNOWSTORM"),          # 16
-    ("dust", "DUST"),                     # 17
-    ("rain_heavy", "SEVERE STORM"),       # 18
-    ("hail", "HAIL"),                     # 19
+    ("dust", "FLOATING DUST"),            # 17
+    ("rain_heavy", "VERY HEAVY RAINSTORM"),  # 18
+    ("hail", "RAIN & HAIL"),              # 19
     ("thunder", "T-STORMS & HAIL"),       # 20
-    ("rain_heavy", "HEAVY STORM"),        # 21
-    ("dust", "SAND"),                     # 22
-    ("dust", "SANDSTORM"),                # 23
+    ("rain_heavy", "HEAVY RAINSTORM"),    # 21
+    ("dust", "DUST"),                     # 22
+    ("dust", "HEAVY SANDSTORM"),          # 23
     ("rain_heavy", "RAINSTORM"),          # 24
     ("unknown", ""),                      # 25
-    ("partly_night", "PARTLY CLOUDY"),    # 26
+    ("partly_night", "CLOUDY"),           # 26
     ("shower", "SHOWERS"),                # 27
     ("clear_night", "CLEAR"),             # 28
 ]
+
+
+# ----------------------------------------------------------------------------- Chinese
+# The face's own words in Simplified ("sc") and Traditional ("tc") Chinese, shown when the watch
+# is set to either; every other language gets English. The layout is the same in all three: only
+# the size of the Chinese characters is set here. Every character has to be in
+# fonts/NotoSans*-subset.ttf (docs/development.md -> "Chinese words").
+DATE_ZH_PX = 28                           # weekday and month characters, beside 32px digits
+DESC_ZH_PX = 22                           # condition text (Zepp's minimum text size)
+DATE_WORDS = {
+    "en": dict(weekdays=["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"],
+               months=["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"]),
+    "sc": dict(weekdays=["周" + d for d in "一二三四五六日"], months=[f"{m}月" for m in range(1, 13)]),
+    "tc": dict(weekdays=["週" + d for d in "一二三四五六日"], months=[f"{m}月" for m in range(1, 13)]),
+}
+# Zepp's own words (the Chinese edition of the table above), by condition index like WEATHER.
+# As in English, 25 (unknown) is blank and the night ones drop "at night".
+WEATHER_ZH = {
+    "sc": ["多云", "阵雨", "阵雪", "晴", "阴", "小雨", "小雪", "中雨", "中雪", "大雪", "大雨", "沙尘暴", "雨夹雪", "雾", "霾",
+           "雷阵雨", "暴雪", "浮尘", "特大暴雨", "雨加冰雹", "雷阵雨伴有冰雹", "大暴雨", "扬尘", "强沙尘暴", "暴雨", "",
+           "多云", "阵雨", "晴"],
+    "tc": ["多雲", "陣雨", "陣雪", "晴", "陰", "小雨", "小雪", "中雨", "中雪", "大雪", "大雨", "沙塵暴", "雨夾雪", "霧", "霾",
+           "雷陣雨", "暴雪", "浮塵", "特大暴雨", "雨加冰雹", "雷陣雨伴有冰雹", "大暴雨", "揚塵", "強沙塵暴", "暴雨", "",
+           "多雲", "陣雨", "晴"],
+}
+# labels drawn on the editor's theme and night-mode boxes
+EDIT_LABELS = {
+    "en": dict(color="COLOR", mono="MONO", auto="NIGHT MODE: AUTO", off="NIGHT MODE: OFF"),
+    "sc": dict(color="彩色", mono="单色", auto="夜间模式：自动", off="夜间模式：关"),
+    "tc": dict(color="彩色", mono="單色", auto="夜間模式：自動", off="夜間模式：關"),
+}
 
 
 # ----------------------------------------------------------------------------- overrides

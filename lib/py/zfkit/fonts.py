@@ -3,12 +3,17 @@
 The repo ships the OFL variable font Roboto Condensed in /fonts. We cut a static Regular
 instance from it, used for the time digits (rendered to images) and for all other text
 (bundled, subset, as a TTF for TEXT widgets).
+
+Chinese words come from Noto Sans SC and TC, of which /fonts has only the characters the faces
+use. The few that TEXT widgets draw are added to the bundled font, so one font covers all.
 """
 from functools import lru_cache
 from pathlib import Path
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from fontTools import subset as ft_subset
+from fontTools.pens.transformPen import TransformPen
+from fontTools.pens.ttGlyphPen import TTGlyphPen
 from PIL import ImageFont, Image, ImageDraw
 
 REPO = Path(__file__).resolve().parents[3]
@@ -16,6 +21,8 @@ FONT_DIR = REPO / "fonts"
 BUILD = REPO / "tools" / ".build"
 TEXT_FONT = BUILD / "RobotoCondensed-Regular.ttf"
 TEXT_FONT_SUBSET_NAME = "RobotoCondensed-Regular.ttf"
+ZH_FONTS = {"sc": FONT_DIR / "NotoSansSC-subset.ttf", "tc": FONT_DIR / "NotoSansTC-subset.ttf"}
+ZH_EM_CENTRE = 0.38              # middle of a Chinese character's square above the baseline, in ems
 
 # characters the watch can ever draw with the bundled font
 WATCH_CHARSET = (
@@ -31,8 +38,45 @@ def build_fonts():
         instantiateVariableFont(f, {"wght": 400}).save(TEXT_FONT)
 
 
-def write_watch_font(dest: Path):
-    """Subset Roboto Condensed Regular to the characters the face uses."""
+def cap_centre():
+    """Middle of the capitals above the baseline, in ems of the text font."""
+    f = TTFont(TEXT_FONT)
+    return f["OS/2"].sCapHeight / f["head"].unitsPerEm / 2
+
+
+def add_zh_glyphs(font, chars, scale):
+    """Add Chinese characters ({language: characters}; the first language that has one gives its
+    shape) at `scale` times the text size, centred on the height of the capitals. They follow the
+    font's own line box, so a TEXT widget needs no other size or place for them."""
+    upm, centre = font["head"].unitsPerEm, cap_centre()
+    order, added = font.getGlyphOrder(), {}
+    for lang, text in chars.items():
+        src = TTFont(ZH_FONTS[lang])
+        k = scale * upm / src["head"].unitsPerEm
+        dy = (centre - ZH_EM_CENTRE * scale) * upm
+        for ch in sorted(set(text)):
+            if ord(ch) in font.getBestCmap() or ord(ch) in added:
+                continue
+            name = f"uni{ord(ch):04X}"
+            src_name = src.getBestCmap()[ord(ch)]
+            pen = TTGlyphPen(None)
+            src.getGlyphSet()[src_name].draw(TransformPen(pen, (k, 0, 0, k, 0, dy)))
+            glyph = pen.glyph()
+            glyph.recalcBounds(font["glyf"])
+            added[ord(ch)] = name
+            order = order + [name]
+            font.setGlyphOrder(order)
+            font["glyf"].glyphs[name] = glyph
+            font["glyf"].setGlyphOrder(order)
+            font["hmtx"][name] = (round(src["hmtx"][src_name][0] * k), glyph.xMin)
+    for table in font["cmap"].tables:
+        if table.isUnicode():
+            table.cmap.update(added)
+
+
+def write_watch_font(dest: Path, zh_chars=None, zh_scale=1):
+    """Subset Roboto Condensed Regular to the characters the face uses, plus the Chinese ones
+    its text widgets draw (see add_zh_glyphs)."""
     opts = ft_subset.Options()
     opts.layout_features = ["kern", "liga", "tnum"]
     opts.name_IDs = ["*"]
@@ -41,10 +85,15 @@ def write_watch_font(dest: Path):
     sub = ft_subset.Subsetter(opts)
     sub.populate(text=WATCH_CHARSET)
     sub.subset(font)
+    if zh_chars:
+        add_zh_glyphs(font, zh_chars, zh_scale)
     dest.parent.mkdir(parents=True, exist_ok=True)
     font.save(dest)
     # the OFL requires the licence to travel with the font
-    (dest.parent / "OFL.txt").write_text((FONT_DIR / "OFL-RobotoCondensed.txt").read_text())
+    licences = [(FONT_DIR / "OFL-RobotoCondensed.txt").read_text()]
+    if zh_chars:
+        licences.append("The Chinese characters are from Noto Sans SC and Noto Sans TC:\n\n" + (FONT_DIR / "OFL-NotoSans.txt").read_text())
+    (dest.parent / "OFL.txt").write_text("\n\n".join(licences))
 
 
 @lru_cache(maxsize=None)

@@ -1,6 +1,6 @@
 # Developing watch faces in this repo
 
-This is the canonical guide for the repository. Read it before changing anything.
+This is the canonical guide for the repository. Read it before changing anything. What holds for every Zepp OS project (the platform, testing, Zepp's store rules) is kept in the owner's `zepp-os` skill, which Claude sessions load; this guide has the parts this repository depends on.
 
 ## Layout
 
@@ -22,7 +22,7 @@ This is the canonical guide for the repository. Read it before changing anything
 | `zepp-devkit.json` | The releasable faces, for `zepp-devkit release-plan`. |
 | `tools/test/` | Tests of the shared helpers, the faces' behaviour over time and the workflow rules, run by `npm test` after the scenarios. |
 | `tools/` | `generate.py` (all faces), `check_assets.py` (are the generated files current), `harness/` (offline runner), `preview.py`, `make_covers.py`, `make_qr.py`, `build_site.py`, `stores.py` (each face's store links, used by the install page and release notes), `new_face.py`, `release_notes.py`, and the test-build helpers `make_dev_variant.py` (the DEV app IDs) and `dev_site.py`. The shared parts (DEV variants, previews, release plans, packages, QR codes, the emulator) come from zepp-devkit (below). |
-| `fonts/` | The OFL variable font Roboto Condensed and its licence. |
+| `fonts/` | The OFL variable font Roboto Condensed, the Chinese characters the faces use from Noto Sans SC and TC, and their licences. |
 
 **Shared Zepp tooling** (DEV variants, Zepp previews, releases from changelogs, packages, QR codes, the emulator) comes from [raetha/zepp-devkit](https://github.com/raetha/zepp-devkit), shared with Kestrel and pinned once, in `tools/requirements.txt`, so CI and sessions run the same commit (`pip install -r tools/requirements.txt` gives the `zepp-devkit` command). Change shared behaviour there, not here; to try a devkit change, point the pin at its `dev` commit on a branch here, and once a devkit release is tagged, pin the tag. This repo keeps its own settings and texts: `zepp-devkit.json`, `tools/make_dev_variant.py` (the DEV app IDs), `tools/release_notes.py` and `tools/stores.py`, the pages.
 
@@ -74,25 +74,28 @@ If more than one face needs a piece of code, move it to `lib/js/` or `lib/py/zfk
 
 ## How Sextant is built (reference for new faces)
 
-- **API level 4.2** (`app.json` → `runtime.apiVersion`). The face imports `@zos/ui`, `@zos/sensor`, `@zos/settings` and `@zos/utils`, and lists a permission for each health sensor it reads (`data:user.hd.step` and so on). 4.2 is the highest level the emulator runs (Balance 2 image); the Balance 3 itself is 4.4. **When Zepp publishes a Balance 3 emulator image, move to 4.4 (or whatever is then current)**, retest and update this note.
+- **API level 4.2** (`app.json` → `runtime.apiVersion`). The face imports `@zos/ui`, `@zos/sensor`, `@zos/settings` and `@zos/utils`, and lists a permission for each health sensor it reads (`data:user.hd.step` and so on). 4.2 is the level of the Balance 2 emulator image; Zepp's device list has the Balance 3 on 5.0. The faces stay on 4.2, weighed on January 1, 2027: the only data levels 4.3 to 5.0 add for a face is the lactate threshold (4.4), which the faces offer where the watch has it (next point), Zeus builds the same code for a higher target, and `minVersion` 5.0 would drop the round Active 2 (4.2) and any watch whose firmware isn't updated yet. Raise it with the first feature that needs it. Zepp publishes no Balance 3 image, but its second emulator runs API level 5.0 on a generic 480×480 watch (zepp-devkit's `docs/backlog.md`): both faces run and look the same there, built for 4.2 or for 5.0, and so does Sextant's editor. What they show of steps and heart rate couldn't be checked there.
+- **Metrics above the minimum level:** a bound metric whose data type the watch doesn't have (`hmUI.data_type.LTHR` is undefined below 4.4) is left out of the editor (`onThisWatch()` in `lib/js/metrics.js`), so the faces install from 4.2 with a shorter list. Lactate threshold heart rate and pace are the first two. A slot that isn't turned can offer any bound metric; turned corners never do. In the harness, a scenario's `"api": 4.2` removes the newer types.
 
 - **Edit groups** are created once in `build()`: six complication slots (Twisted Sextant: five, with weather fixed at the top), a theme picker (Color / Mono) over the date, and a night-mode switch (Auto / Off) over the time. They use custom edit types (`100001+`), so any metric can go in any slot.
 - **`render(theme)`** creates every visible widget for `color`, `mono` or `night`. Night runs from sunset to sunrise (forecast sun data, or 19:00–07:00 until that exists). On a theme change, the rendered widgets are deleted and recreated. Sensors, listeners and the `WIDGET_DELEGATE` are created once and never deleted.
-- **Weather**: as a complication (default top-middle), the icon is an `IMG_LEVEL` bound to `WEATHER_CURRENT` and the temperature is a bound `TEXT_FONT`. The condition text under the time is another `IMG_LEVEL`, with one image per condition. The condition names are pre-rendered text images. Face code can't read the current condition, so this is the only way to show it.
+- **Weather**: as a complication (default top-middle), the icon is an `IMG_LEVEL` bound to `WEATHER_CURRENT` and the temperature is a bound `TEXT_FONT`. The condition text under the time is another `IMG_LEVEL`, with one image per condition. The condition names are pre-rendered text images, in Zepp's words for each condition index (`WEATHER` in `faces/sextant/design/config.py`). Face code can't read the current condition, so this is the only way to show it.
 - **Arc angles are whole degrees.** The firmware truncates `start_angle`, `end_angle` and the level-filled end to whole degrees, and arcs under 1° don't draw. `geometry.tick_arc()` gives each tick integer angles, extending away from the nearer centre-line point, so the bezel is symmetric both ways. The preview truncates the same way.
 - **Gauges**: every tick is its own short `ARC_PROGRESS` (one per 2°, coloured dim or lit), so nothing depends on how the firmware layers arcs over images. An earlier overlay-mask approach failed on the Balance 3: arcs drew on top of the mask.
   - Sensor metrics with a goal (steps, calories, PAI, stand, fat burning) light the first round(progress × N) ticks in fill order.
-  - System-bound metrics (floors, current weather, UV, humidity, air quality) have no sensor at API level 4.2. They show their value through `TEXT_FONT`, and the face can't read the number, so floors' ticks stay dim.
+  - System-bound metrics (floors, current weather, UV, humidity, air quality, lactate threshold) have no sensor. They show their value through `TEXT_FONT`, and the face can't read the number, so floors' ticks stay dim.
 - **Metrics** are defined once in `lib/js/metrics.js`: `METRIC_IDS` is the editor order, and `METRIC_TYPE` gives each metric a fixed editor type number (100001 + n), so reordering or adding metrics never changes what a saved slot shows. Add new metrics at the end of `METRIC_TYPE`. Each metric also needs a colour and title in `design/config.py` (`METRICS`), an icon in `lib/py/zfkit/icons.py`, a sample in the edit previews, and a permission in `app.json` if its sensor needs one. Units drawn small after the value are listed in `UNIT_CHARS`. Moon phase is computed from the date (`lib/js/moon.js`). The compass only runs while a slot shows it and the face is on screen: it starts in `build()` and `resume_call` and stops in `pause_call` and `onDestroy()`. The always-on screen builds the face too; its copy (`getScene()` from `@zos/app` is `SCENE_AOD`) leaves the compass alone.
 - **Tap to open an app:** each complication gets a transparent `IMG` over its edit box with `CLICK_DOWN` / `CLICK_UP` listeners that call `launchApp({ appId: SYSTEM_APP_..., native: true })` (`@zos/router`; the map is `METRIC_APP` in `lib/js/metrics.js`). Only a quick, still tap counts (`TAP_MAX_MS`, `TAP_MAX_MOVE`), so long presses and swipes behave as before. The tap areas must be created last in `render()`: any widget created after them, even an always-on one that isn't showing, takes the taps. The emulator delivers the taps and calls the launcher, but its image has no system apps installed (`amFindHashData ... failed`), so the apps themselves only open on a watch.
+- **Why not `IMG_CLICK`,** Zepp's documented way for faces (a tap area with a data type, no `@zos/router`): checked on the Balance 2 image on January 1, 2027. It opens the same app for 26 of the 27 metrics, body temperature included through the undocumented `data_type.BODY_TEMP`, and ignores long presses and swipes by itself, but no type opens the compass. Moving would also gain nothing while the faces import the other `@zos` modules. The older globals (`hmUI`, `hmSensor`) exist only in a face declared for API level 1.0, whose sensors have no compass, barometer or training data.
 - **Editor:** the firmware draws it. Tapping a selected box steps to the next option, and swiping up or down on it (or turning the crown) scrolls through them. A face can't replace it with a full-screen list.
+- **Chinese words.** A watch set to Simplified or Traditional Chinese (`getLanguage()` is 0 or 1) gets the weekday, month, weather words and editor labels in that language; every other one gets English. The words are in `design/config.py` (`DATE_WORDS`, `WEATHER_ZH`, `EDIT_LABELS`), the weather ones from the Chinese edition of Zepp's own table. The layout is the same in every language, and only the size of the characters may differ (the owner's rule): 28px for the date (`DATE_ZH_PX`), 22px for the condition (`DESC_ZH_PX`, Zepp's minimum). The date's characters are added to the bundled Roboto Condensed at that size (`add_zh_glyphs()` in `lib/py/zfkit/fonts.py`), so the same text widgets draw them. The condition names are images like the English ones. `fonts/NotoSansSC-subset.ttf` and `NotoSansTC-subset.ttf` (weight 400, from the npm packages `@fontsource/noto-sans-sc` and `-tc` 6.0.2) hold only the characters used now: a new word may need them cut again with `fontTools.subset`, and the generator says which characters are missing.
 - **Text** is `TEXT` / `TEXT_FONT` with the bundled Roboto Condensed. The time is `IMG_TIME` with pre-rendered fixed-width digits (Roboto Condensed, size solved from `TIME_SIDE_GAP`, currently 121px, brass gradient).
 - **Always-on** widgets use `show_level: ONLY_AOD`: outline digits (2px, `AOD_STROKE`), date and battery. The time is centred in the band on both screens, so nothing jumps. The always-on screen builds its own copy of the face; that copy creates only the always-on widgets and follows only the clock (`isAod()` in `sextant.js`).
 - **Refreshes** come from the minute tick and, at most once a second, from the sensors the slots show. A refresh sets only the widgets whose value changed (`show()`, and each slot's `shown`), since every change makes the watch redraw.
 
 ## Testing on the emulator
 
-`zepp-devkit emu` (from [zepp-devkit](https://github.com/raetha/zepp-devkit), shared with Kestrel) runs a face on the real Zepp OS firmware, headless, using the QEMU emulator that ships with Zepp's simulator. The image is the Amazfit Balance 2 (480×480 round, Zepp OS 5), the closest one Zepp publishes to the Balance 3. It's the same firmware a watch runs, so it shows what the offline harness can only approximate:
+`zepp-devkit emu` (from [zepp-devkit](https://github.com/raetha/zepp-devkit), shared with Kestrel) runs a face on the real Zepp OS firmware, headless, using the QEMU emulator that ships with Zepp's simulator. The image is the Amazfit Balance 2 (480×480 round, Zepp OS 5, API level 4.2), the closest one Zepp publishes to the Balance 3. It's the same firmware a watch runs, so it shows what the offline harness can only approximate:
 - real text placement and arc drawing,
 - edit mode,
 - data binding (weather, floors and so on),
@@ -162,6 +165,12 @@ Only shots the READMEs or the install site use are kept. A full Sextant set take
 - The weather location is fixed (Beijing data: sunset 17:55). Weather values only update when they change.
 - The always-on screen gets no weather data: bound weather widgets there show nothing (or "--"), even while the normal screen shows the weather. Other bindings (battery) and `IMG_LEVEL` work there.
 
+**Sensors that differ from what you'd expect** (the harness's stubs behave the same way):
+- `HeartRate` has `onLastChange`, not `onChange`. Pai, Sleep, Workout, BodyTemperature and Weather have no change event, so they refresh with the minute tick.
+- `BodyTemperature.getCurrent()` returns `{value, time}`, not the documented `{current, timeinterval}`, and on a watch the value is in hundredths of a °C (3350 is 33.5 °C).
+- `BloodOxygen.getCurrent()` holds only the last measurement taken by hand; the automatic ones are in `getLastFewHour()`.
+- Log what a sensor returns on the emulator before relying on a field name.
+
 The firmware log, including the face's `console.log` output, is in `tools/.emu/serial.log`. Watch state persists in `tools/.emu/flash.bin`.
 
 **Other screen sizes:** a second watch model lives in its own folder. For the 466×466 round group, the Active 2 image (API 4.2):
@@ -173,6 +182,22 @@ zepp-devkit emu install sextant && zepp-devkit emu shot a2.png
 ```
 
 `ZEPP_DEVICE_SOURCE` picks the `.zab`'s package for that model (any device ID in its group works). On a fresh Active 2 watch the face shows straight after `install` with a `key backspace` or two, but `enable-aod`'s taps are laid out for the Balance 2, so the always-on screen there needs setting by hand. 466-wide screens pad each framebuffer row to 1400 bytes; `shot` corrects for that.
+
+### The second emulator (API level 5.0)
+
+Zepp's simulator also has an emulator that runs in Docker: one generic watch per screen size, with what API levels 4.4 and 5.0 add, ready in about 10 seconds. Use it for a quick look at a layout, the editor or a tap, and for anything above 4.2. It needs Docker, `xdotool` and `upload-cdn.zepp.com`, none of QEMU's libraries.
+
+```bash
+zepp-devkit emu setup --docker                        # once, about a minute
+zepp-devkit emu start --docker --time 2026-10-15T10:08:00
+zepp-devkit emu install sextant                       # then shot, tap, set ... as above
+zepp-devkit emu stop                                  # back to the QEMU emulator
+```
+
+**It doesn't replace the QEMU emulator** (looked at on January 1, 2027, simulator 2.1.4). zepp-devkit's README compares the two; for the faces it comes down to this:
+- **Steps, calories and heart rate read 0 and the battery 50, whatever `set` says,** because the faces read them through `@zos/sensor`. So the README screenshots, and anything about those values, stay with QEMU. Bound widgets do get their values, except the heart rate ("--"). That includes the weather.
+- **It isn't a watch on 4.2.** Code that needs a newer level works there even when it wouldn't on an older watch, so check "does it still work on 4.2" on the QEMU Balance 2 and Active 2.
+- **Pictures on a 466×466 watch:** `emu install` swaps in the PNGs, which are drawn for 480. Up to zepp-devkit 0.3.0 it didn't scale them, and the editor's boxes came out empty on both emulators, because the watch leaves out a picture too big for its box. From 0.4.0 it scales them to the size the build gives them, and both faces' editors are filled on the Active 2 image and here (seen January 1, 2027). The package people install was never affected. `--as-built` shows the build's own images instead, but the dark blue band then looks green.
 
 ### What the emulator confirmed (October 2026)
 
@@ -252,7 +277,7 @@ A manual run (**Actions → Build and publish → Run workflow**) on `main` or `
 
 ### Test builds (before releasing)
 
-Pushes to `dev` that change what people install, and every push to `main`, publish a test build of each face, from the tip of `dev`, on an unlisted page: **https://raetha.github.io/zepp-watch-faces/dev/**. It isn't linked from the main site, is marked `noindex`, and is blocked in `robots.txt`. Each run's summary also links to it.
+Pushes to `dev` that change what people install, and every push to `main`, publish a test build of each face, from the tip of `dev`, on an unlisted page: **https://raetha.github.io/zepp-watch-faces/dev/**. It isn't linked from the main site, is marked `noindex`, and is blocked in `robots.txt`. Each run's summary also links to it. The READMEs don't mention test builds or link the page, by the owner's decision (January 1, 2027): they send people to the stores and the release QR codes, and a test build's code expires after 7 days. `repo-workflow` asks for a "Test builds" section in the README, so a review shouldn't raise that here.
 
 - `tools/make_dev_variant.py` copies the face to `faces/<face>-dev/` (ignored by git). It gets the name "<Name> DEV", the version `<X.Y.Z>-dev.<n>`, and its own `appId`: the face's "<Name> DEV" app registered in the Zepp Console (the `DEV_APPIDS` table). A face with no entry there falls back to its release ID + 1,000,000 (see "App IDs").
 - X.Y.Z is the expected next version (the next patch while `dev` still holds a released one), and n counts that version's test builds (`zepp-devkit dev-version`). The page's `dev/builds.json` holds the last build's commit and versions; the next run reads them to number its own and to tell whether anything changed. The version code is the workflow's run number, so it always rises.
@@ -267,16 +292,11 @@ Each face's QR code (`faces/<face>/docs/install-qr.png`) encodes `zpkd1://raetha
 
 For each face, CI's DEV step runs `zepp-devkit preview faces/<face>-dev ... --watches "$TEST_WATCHES" --github`: the real `zeus preview -s -t "<TEST_WATCHES>"`, from [zepp-devkit](https://github.com/raetha/zepp-devkit), whose README explains what it does and why. `TEST_WATCHES` in `build.yml` is "Amazfit Balance 3,Amazfit Balance 3 Ti" (the 3 Ti is a separate model in Zeus). The upload needs an app ID that belongs to the account, hence the registered DEV apps. Without the three repository secrets (**Settings → Secrets and variables → Actions**: `ZEPP_APPTOKEN`, `ZEPP_USERID`, `ZEPP_CNAME`), or when an upload fails, it's a warning on a push's run and the page falls back to our own codes; a scheduled run fails (`zepp-devkit preview-check`), so an expired login gets noticed. It runs only for pushes to `dev` and `main` and on the schedule, never for pull requests. Kestrel (`raetha/zepp-kestrel`) uses the same account, so the same values work in both repositories; update both when the login expires.
 
-To get the secrets, from any browser including a phone:
-
-1. Open https://user.zepp.com/universalLogin/index.html#/login?project_name=zeppos_zeus_cli&platform_app=com.huami.webapp&project_redirect_uri=http%3A%2F%2Flocalhost%3A8765%2Flogin%2Fcallback and sign in with the Zepp developer account.
-2. The browser then tries to open `http://localhost:8765/login/callback?apptoken=…&userid=…&cname=…` and fails to connect. That's expected: the address bar holds the values. Copy them into the three secrets (`apptoken` → `ZEPP_APPTOKEN`, `userid` → `ZEPP_USERID`, `cname` → `ZEPP_CNAME`; still URL-encoded is fine).
-
-When the token expires, the run says so ("Zepp refused the login"): repeat both steps.
+How to get the three secrets, from any browser: zepp-devkit's README, ["The Zepp login"](https://github.com/raetha/zepp-devkit#the-zepp-login). When the token expires, the run says so ("Zepp refused the login"): get them again the same way.
 
 **Keeping previews valid:** there must always be a test build that installs, however quiet the repo is. Without one, someone on a test build has nothing to install again until the faces are in the Zepp store and a released version is there to go back to (the owner's rule, 2026-12-31). So the workflow also runs on a schedule, every 3 days (`17 9 */3 * *`, UTC), and rebuilds and re-uploads the test builds from the tip of `dev`, whether or not anything changed. Codes last 7 days, so one refresh can fail without the page running out. Skipping a build because nothing changed is only for pushes to `dev` (`tools/test/repo.test.mjs` checks this). A scheduled run fails (`preview-check` job, after the site is redeployed with whatever it has) when a preview didn't upload or the secrets are missing, so GitHub emails the owner. That's the early warning that the login has expired. Pushes still treat a failed upload as a warning. GitHub runs scheduled workflows from `main`'s copy of `build.yml` and `tools/requirements.txt`, on `dev`'s faces, so a change to the workflow takes effect with the next release (and `tools/make_dev_variant.py` on `dev` has to work with `main`'s workflow). It also pauses them after 60 days without activity in the repo, so each scheduled run enables the workflow again (`keep-schedule`), which starts the 60 days over; if it's ever paused, re-enable it under **Actions**.
 
-Security: treat the token like a password, and never paste it into a chat or a sandbox. The decoded values are masked in logs (`::add-mask::`), and the login file exists only on the job's throwaway runner. Never print the Zepp app's log anywhere public (it holds every app's stored settings), and never run `zeus bridge` in CI: once connected, it streams that log.
+Security: treat the token like a password, and never paste it into a chat or a sandbox. Never print the Zepp app's log anywhere public (it holds every app's stored settings), and never run `zeus bridge` in CI: once connected, it streams that log. How CI handles the login is in the same README section.
 
 **Draft faces:** a face containing a `DRAFT` file is built and tested but never released. `npm run new-face` creates one; delete the file when the face is ready for its first release.
 
@@ -298,5 +318,7 @@ Reviewed at each full review (`docs/audits.md`); what was last looked at:
 | --- | --- | --- |
 | Zeus CLI | 1.10.3 (pinned in `build.yml`) | `npm view @zeppos/zeus-cli time`; compare the `.zab` before and after, since Zeus installs the newest builder its version allows |
 | Zepp OS typings | `@zeppos/device-types` 4.0.0 | `npm view @zeppos/device-types version` |
-| Zepp's device list | December 2026: the Balance 3 is on API level 4.4 | [device list](https://docs.zepp.com/docs/reference/related-resources/device-list/) |
+| Zepp's device list | December 31, 2026: the Balance 3 is on API level 5.0, the round Active 2 on 4.2 | [device list](https://docs.zepp.com/docs/reference/related-resources/device-list/) |
+| Zepp's own skills | commit 4c9b522 (December 31, 2026): none installed, the useful parts are in the owner's `zepp-os` skill, which says how to compare again | [zepp-health/zeppos-skills](https://github.com/zepp-health/zeppos-skills) |
 | Emulator images | the Balance 2 is the closest to the Balance 3 | `upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json` (`zepp-devkit emu setup` reads it) |
+| The Docker emulator | simulator 2.1.4 (January 1, 2027): doesn't feed the faces' sensors, so both stay in use | what would let it take over: zepp-devkit's `docs/backlog.md` |

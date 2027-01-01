@@ -21,7 +21,8 @@ const WIDGET = enumOf(['IMG', 'TEXT', 'TEXT_FONT', 'FILL_RECT', 'ARC_PROGRESS', 
 const WIDGET_NAME = Object.fromEntries(Object.entries(WIDGET).map(([k, v]) => [v, k]));
 const PROP = enumOf(['TEXT', 'SRC', 'VISIBLE', 'MORE', 'CURRENT_TYPE', 'COLOR', 'ANGLE']);
 const DATA_TYPES = ['STEP', 'CAL', 'HEART', 'DISTANCE', 'FLOOR', 'STAND', 'FAT_BURNING', 'SPO2', 'STRESS', 'UVI',
-  'HUMIDITY', 'AQI', 'PAI_WEEKLY', 'WEATHER_CURRENT', 'BATTERY'];
+  'HUMIDITY', 'AQI', 'PAI_WEEKLY', 'WEATHER_CURRENT', 'BATTERY', 'LTHR', 'LTPACE'];
+const NEWER_TYPES = { LTHR: 4.4, LTPACE: 4.4 };   // the API level a data type came with, above the faces' 4.2
 
 // resolve `import ... from '@zos/<name>'` to the stubs below
 const zosPlugin = {
@@ -162,7 +163,8 @@ export async function runFace(face, scenario) {
       align: enumOf(['TOP', 'BOTTOM', 'LEFT', 'RIGHT', 'CENTER_H', 'CENTER_V']),
       show_level: { ONLY_NORMAL: 1, ONLY_AOD: 2, ONLY_EDIT: 4 },
       system_status: enumOf(['DISCONNECT', 'DISTURB', 'CLOCK', 'LOCK']),
-      data_type: enumOf(DATA_TYPES),
+      // scenario.api: the watch's API level (default: the newest)
+      data_type: enumOf(DATA_TYPES.filter((t) => !(NEWER_TYPES[t] > scenario.api))),
       event: enumOf(['CLICK_DOWN', 'CLICK_UP', 'MOVE']),
       createWidget: makeWidget,
       deleteWidget(handle) { handle._w.alive = false; },
@@ -173,6 +175,7 @@ export async function runFace(face, scenario) {
       TEMPERATURE_UNIT_CENTIGRADE: 0, TEMPERATURE_UNIT_FAHRENHEIT: 1,
       getTemperatureUnit: () => (scenario.imperial ? 1 : 0),
       getSleepTarget: () => 480,
+      getLanguage: () => (scenario.language === undefined ? 2 : scenario.language),   // 0 zh-CN, 1 zh-TW, 2 en-US
       getTimeFormat: () => (scenario.is12h ? 0 : 1),
       getDistanceUnit: () => (scenario.imperial ? 1 : 0),
     },
@@ -213,7 +216,7 @@ export async function runFace(face, scenario) {
     if (h[zos.ui.event.CLICK_UP]) h[zos.ui.event.CLICK_UP](point);
   };
   return {
-    errors, widgets: live, listeners, launched, calls, compass, watchface, fire, clock,
+    errors, widgets: live, live: () => widgets.filter((w) => w.alive), listeners, launched, calls, compass, watchface, fire, clock,
     delegate: alive.find((w) => w.type === 'WIDGET_DELEGATE').props,
     /** Tap (press for ms) the complication areas, in slot order. */
     taps: alive.filter((w) => handlers.has(w)).map((w) => (point = { x: w.props.x, y: w.props.y }, ms = 0) => tap(w, point, ms)),

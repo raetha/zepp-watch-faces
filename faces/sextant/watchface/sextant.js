@@ -20,13 +20,13 @@ import {
   Sleep, Workout, Barometer, BodyTemperature, Compass,
 } from '@zos/sensor';
 import {
-  getTimeFormat, getDistanceUnit, getTemperatureUnit, getSleepTarget,
+  getTimeFormat, getDistanceUnit, getTemperatureUnit, getSleepTarget, getLanguage,
   TIME_FORMAT_12, DISTANCE_UNIT_IMPERIAL, TEMPERATURE_UNIT_FAHRENHEIT,
 } from '@zos/settings';
 import { px } from '@zos/utils';
 import { getScene, SCENE_AOD } from '@zos/app';
 import * as router from '@zos/router';
-import { METRIC_IDS, METRIC_TYPE, METRIC_APP, SENSOR_METRICS, BOUND_METRICS } from '../../../lib/js/metrics';
+import { METRIC_IDS, METRIC_TYPE, METRIC_APP, SENSOR_METRICS, BOUND_METRICS, onThisWatch } from '../../../lib/js/metrics';
 import { isNight } from '../../../lib/js/sun';
 import { textWidth } from '../../../lib/js/format';
 
@@ -38,8 +38,8 @@ import { textWidth } from '../../../lib/js/format';
  */
 export function sextantFace(L) {
 
-  const WEEKDAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
-  const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  /** The language of the face's own words: Chinese on a watch set to it, English on any other. */
+  const wordsLanguage = () => ['sc', 'tc'][getLanguage()] || 'en';   // 0 Simplified, 1 Traditional Chinese
 
   // ------------------------------------------------------------------ editor options
   /** Glyph image names for turned corners (see design/assets.py ROT_CHARS). */
@@ -55,18 +55,22 @@ export function sextantFace(L) {
   // type numbers follow the full metric list, so a metric keeps its type in every face
   const SLOT_TYPES = METRIC_IDS.map((id) => editType(100001 + METRIC_TYPE[id],
     [L.metrics[id].title, L.metrics[id].title_sc, L.metrics[id].title_tc], `edit/preview_${id}.png`, id))
-    .filter((t) => !L.edit_metrics || L.edit_metrics.indexOf(t.data.id) >= 0);
+    .filter((t) => !L.edit_metrics || L.edit_metrics.indexOf(t.data.id) >= 0)
+    .filter((t) => onThisWatch(t.data.id, hmUI.data_type));
+  // a turned corner needs the value as text, which the face doesn't get for bound metrics
+  const TURNS = (t) => !BOUND_METRICS[t.data.id];
   const FIXED = L.fixed_slots || {};
   /** A tap on a complication opens its app only if it's this short and this still (ms, px). */
   const TAP_MAX_MS = 600;
   const TAP_MAX_MOVE = 24;
+  const LABELS = { en: '', sc: '_sc', tc: '_tc' }[wordsLanguage()];   // the labels drawn on these previews
   const THEME_TYPES = [
-    editType(100101, ['Color', '彩色', '彩色'], 'edit/preview_theme_color.png', 'color'),
-    editType(100102, ['Mono', '单色', '單色'], 'edit/preview_theme_mono.png', 'mono'),
+    editType(100101, ['Color', '彩色', '彩色'], `edit/preview_theme_color${LABELS}.png`, 'color'),
+    editType(100102, ['Mono', '单色', '單色'], `edit/preview_theme_mono${LABELS}.png`, 'mono'),
   ];
   const NIGHT_TYPES = [
-    editType(100201, ['Night mode: auto', '夜间模式：自动', '夜間模式：自動'], 'edit/preview_night_auto.png', 'auto'),
-    editType(100202, ['Night mode: off', '夜间模式：关', '夜間模式：關'], 'edit/preview_night_off.png', 'off'),
+    editType(100201, ['Night mode: auto', '夜间模式：自动', '夜間模式：自動'], `edit/preview_night_auto${LABELS}.png`, 'auto'),
+    editType(100202, ['Night mode: off', '夜间模式：关', '夜間模式：關'], `edit/preview_night_off${LABELS}.png`, 'off'),
   ];
 
   function px_(v) {
@@ -221,7 +225,7 @@ export function sextantFace(L) {
         return chosen.data.id;
       };
       const slots = L.slots.map((s, i) => (FIXED[i] ? FIXED[i]
-        : group(101 + i, s.edit, SLOT_TYPES, L.default_slots[i], i < 2 || i === 5)));
+        : group(101 + i, s.edit, s.rot ? SLOT_TYPES.filter(TURNS) : SLOT_TYPES, L.default_slots[i], i < 2 || i === 5)));
       const theme = group(120, L.theme_edit, THEME_TYPES, 'color', false);
       const night = group(121, L.night_edit, NIGHT_TYPES, 'auto', false);
       return { slots, theme, night };
@@ -235,8 +239,10 @@ export function sextantFace(L) {
 
     applyTheme(force) {
       const theme = this.wantedTheme();
-      if (!force && theme === this.theme) return;
+      const lang = wordsLanguage();
+      if (!force && theme === this.theme && lang === this.lang) return;
       this.theme = theme;
+      this.lang = lang;
       this.widgets.forEach((w) => hmUI.deleteWidget(w));
       this.widgets = [];
       this.render(theme);
@@ -386,8 +392,8 @@ export function sextantFace(L) {
           // weather: the firmware picks the current condition's icon (face code can't read it)
           slot.icon = this.w(hmUI.widget.IMG_LEVEL, {
             x: px_(iconAt.x), y: px_(iconAt.y),
-            image_array: L.weather_desc.map((_, k) => `icons/${theme}/${bound.levelIcon}_${k}.png`),
-            image_length: L.weather_desc.length, type: hmUI.data_type.WEATHER_CURRENT, show_level: NORMAL,
+            image_array: Array.from({ length: L.weather_count }, (_, k) => `icons/${theme}/${bound.levelIcon}_${k}.png`),
+            image_length: L.weather_count, type: hmUI.data_type.WEATHER_CURRENT, show_level: NORMAL,
           });
         } else {
           slot.icon = this.w(hmUI.widget.IMG, iconProps(`icons/${theme}/${id}.png`));
@@ -447,9 +453,10 @@ export function sextantFace(L) {
       this.timeWidgets(`time/${theme}`, L.time, NORMAL);
       // condition text: pre-rendered names picked by the firmware (current conditions).
       // Only shown when a slot shows weather: without the temperature it's out of context.
+      const desc = L.desc_img[this.lang];
       if (hasDesc) this.w(hmUI.widget.IMG_LEVEL, {
-        x: px_(L.desc_img.x), y: px_(L.desc_img.y),
-        image_array: L.weather_desc.map((_, i) => `desc/${theme}/${i}.png`), image_length: L.weather_desc.length,
+        x: px_(desc.x), y: px_(desc.y),
+        image_array: desc.images.map((name) => `desc/${theme}/${name}.png`), image_length: desc.images.length,
         type: hmUI.data_type.WEATHER_CURRENT, show_level: NORMAL,
       });
 
@@ -517,8 +524,9 @@ export function sextantFace(L) {
       const C = L.colors[theme];
 
       // date
-      const dow = WEEKDAYS[((time.week || 1) - 1 + 7) % 7];
-      const month = MONTHS[((time.month || 1) - 1 + 12) % 12];
+      const words = L.words[this.lang];
+      const dow = words.weekdays[((time.week || 1) - 1 + 7) % 7];
+      const month = words.months[((time.month || 1) - 1 + 12) % 12];
       const day = String(time.day || 1);
       [[dyn.dow, dyn.aodDow, dow], [dyn.day, dyn.aodDay, day], [dyn.month, dyn.aodMonth, month]].forEach(([a, b, v]) => {
         if (a) this.show(a, hmUI.prop.TEXT, v);

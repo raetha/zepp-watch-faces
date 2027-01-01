@@ -32,6 +32,10 @@ for (const file of fs.readdirSync(DIR)) {
     }
   });
 
+  test(`${file}: a forced push names the commit it replaces`, () => {
+    for (const [line] of text.matchAll(/git push .*--force.*/g)) assert.match(line, /--force-with-lease="/);
+  });
+
   test(`${file}: every step output it reads is one the step writes`, () => {
     for (const [, id, name] of text.matchAll(/steps\.([\w-]+)\.outputs\.([\w-]+)/g)) {
       const step = text.split(/^ {6}- /m).find((s) => new RegExp(`^ *id: ${id}$`, 'm').test(s));

@@ -14,8 +14,9 @@ https://creativecommons.org/licenses/by-nc-sa/4.0/
 The name "Sextant" and its store icon are not licensed for reuse; adaptations
 must use a different name.
 
-The bundled fonts in assets/common.r/fonts/ are Roboto Condensed under the SIL
-Open Font License 1.1 (see assets/common.r/fonts/OFL.txt).
+The bundled fonts in assets/common.r/fonts/ are Roboto Condensed, with a few
+Chinese characters from Noto Sans SC and TC, under the SIL Open Font License 1.1
+(see assets/common.r/fonts/OFL.txt).
 
 The shared code this face imports from ../../lib/ is MIT licensed (see the
 repository's LICENSE).

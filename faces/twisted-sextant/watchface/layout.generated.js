@@ -1088,10 +1088,117 @@ export const LAYOUT = {
     "y": 193
   },
   "desc_img": {
-    "x": 110,
-    "y": 285,
-    "w": 260,
-    "h": 34
+    "en": {
+      "x": 110,
+      "y": 285,
+      "w": 260,
+      "h": 34,
+      "images": [
+        "0",
+        "1",
+        "2",
+        "3",
+        "4",
+        "5",
+        "6",
+        "7",
+        "8",
+        "9",
+        "10",
+        "11",
+        "12",
+        "13",
+        "14",
+        "15",
+        "16",
+        "17",
+        "18",
+        "19",
+        "20",
+        "21",
+        "22",
+        "23",
+        "24",
+        "25",
+        "26",
+        "27",
+        "28"
+      ]
+    },
+    "sc": {
+      "x": 162,
+      "y": 285,
+      "w": 156,
+      "h": 34,
+      "images": [
+        "sc_0",
+        "sc_1",
+        "sc_2",
+        "sc_3",
+        "sc_4",
+        "sc_5",
+        "sc_6",
+        "sc_7",
+        "sc_8",
+        "sc_9",
+        "sc_10",
+        "sc_11",
+        "sc_12",
+        "sc_13",
+        "sc_14",
+        "sc_15",
+        "sc_16",
+        "sc_17",
+        "sc_18",
+        "sc_19",
+        "sc_20",
+        "sc_21",
+        "sc_22",
+        "sc_23",
+        "sc_24",
+        "sc_25",
+        "sc_0",
+        "sc_1",
+        "sc_3"
+      ]
+    },
+    "tc": {
+      "x": 162,
+      "y": 285,
+      "w": 156,
+      "h": 34,
+      "images": [
+        "tc_0",
+        "tc_1",
+        "tc_2",
+        "tc_3",
+        "tc_4",
+        "tc_5",
+        "tc_6",
+        "tc_7",
+        "tc_8",
+        "tc_9",
+        "tc_10",
+        "tc_11",
+        "tc_12",
+        "tc_13",
+        "tc_14",
+        "tc_15",
+        "tc_16",
+        "tc_17",
+        "tc_18",
+        "tc_19",
+        "tc_20",
+        "tc_21",
+        "tc_22",
+        "tc_23",
+        "tc_24",
+        "tc_25",
+        "tc_0",
+        "tc_1",
+        "tc_3"
+      ]
+    }
   },
   "night_edit": {
     "x": 125,
@@ -1246,6 +1353,14 @@ export const LAYOUT = {
           "on": 8505220,
           "dim": 2571304
         },
+        "lthr": {
+          "on": 16027569,
+          "dim": 4795189
+        },
+        "ltpace": {
+          "on": 14477173,
+          "dim": 4343075
+        },
         "altitude": {
           "on": 12364452,
           "dim": 3683121
@@ -1370,6 +1485,14 @@ export const LAYOUT = {
           "on": 15527664,
           "dim": 4671304
         },
+        "lthr": {
+          "on": 15527664,
+          "dim": 4671304
+        },
+        "ltpace": {
+          "on": 15527664,
+          "dim": 4671304
+        },
         "altitude": {
           "on": 15527664,
           "dim": 4671304
@@ -1491,6 +1614,14 @@ export const LAYOUT = {
           "dim": 4131591
         },
         "recovery": {
+          "on": 14756120,
+          "dim": 4131591
+        },
+        "lthr": {
+          "on": 14756120,
+          "dim": 4131591
+        },
+        "ltpace": {
           "on": 14756120,
           "dim": 4131591
         },
@@ -1652,6 +1783,18 @@ export const LAYOUT = {
       "title_tc": "\u6062\u5fa9\u6642\u9593",
       "progress": false
     },
+    "lthr": {
+      "title": "Threshold HR",
+      "title_sc": "\u4e73\u9178\u9608\u5fc3\u7387",
+      "title_tc": "\u4e73\u9178\u95be\u5fc3\u7387",
+      "progress": false
+    },
+    "ltpace": {
+      "title": "Threshold pace",
+      "title_sc": "\u4e73\u9178\u9608\u914d\u901f",
+      "title_tc": "\u4e73\u9178\u95be\u914d\u901f",
+      "progress": false
+    },
     "altitude": {
       "title": "Altitude",
       "title_sc": "\u6d77\u62d4",
@@ -1709,6 +1852,8 @@ export const LAYOUT = {
     "vo2max",
     "trainload",
     "recovery",
+    "lthr",
+    "ltpace",
     "altitude",
     "pressure",
     "compass",
@@ -1718,36 +1863,83 @@ export const LAYOUT = {
   "fixed_slots": {
     "5": "weather"
   },
-  "weather_desc": [
-    "PARTLY CLOUDY",
-    "SHOWERS",
-    "SNOW FLURRIES",
-    "SUNNY",
-    "OVERCAST",
-    "LIGHT RAIN",
-    "LIGHT SNOW",
-    "RAIN",
-    "SNOW",
-    "HEAVY SNOW",
-    "HEAVY RAIN",
-    "DUST STORM",
-    "SLEET",
-    "FOG",
-    "HAZE",
-    "T-STORMS",
-    "SNOWSTORM",
-    "DUST",
-    "SEVERE STORM",
-    "HAIL",
-    "T-STORMS & HAIL",
-    "HEAVY STORM",
-    "SAND",
-    "SANDSTORM",
-    "RAINSTORM",
-    "",
-    "PARTLY CLOUDY",
-    "SHOWERS",
-    "CLEAR"
-  ],
+  "weather_count": 29,
+  "words": {
+    "en": {
+      "weekdays": [
+        "MON",
+        "TUE",
+        "WED",
+        "THU",
+        "FRI",
+        "SAT",
+        "SUN"
+      ],
+      "months": [
+        "JAN",
+        "FEB",
+        "MAR",
+        "APR",
+        "MAY",
+        "JUN",
+        "JUL",
+        "AUG",
+        "SEP",
+        "OCT",
+        "NOV",
+        "DEC"
+      ]
+    },
+    "sc": {
+      "weekdays": [
+        "\u5468\u4e00",
+        "\u5468\u4e8c",
+        "\u5468\u4e09",
+        "\u5468\u56db",
+        "\u5468\u4e94",
+        "\u5468\u516d",
+        "\u5468\u65e5"
+      ],
+      "months": [
+        "1\u6708",
+        "2\u6708",
+        "3\u6708",
+        "4\u6708",
+        "5\u6708",
+        "6\u6708",
+        "7\u6708",
+        "8\u6708",
+        "9\u6708",
+        "10\u6708",
+        "11\u6708",
+        "12\u6708"
+      ]
+    },
+    "tc": {
+      "weekdays": [
+        "\u9031\u4e00",
+        "\u9031\u4e8c",
+        "\u9031\u4e09",
+        "\u9031\u56db",
+        "\u9031\u4e94",
+        "\u9031\u516d",
+        "\u9031\u65e5"
+      ],
+      "months": [
+        "1\u6708",
+        "2\u6708",
+        "3\u6708",
+        "4\u6708",
+        "5\u6708",
+        "6\u6708",
+        "7\u6708",
+        "8\u6708",
+        "9\u6708",
+        "10\u6708",
+        "11\u6708",
+        "12\u6708"
+      ]
+    }
+  },
   "font": "fonts/RobotoCondensed-Regular.ttf"
 };
