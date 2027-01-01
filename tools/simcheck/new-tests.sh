@@ -21,7 +21,7 @@ run() { local n; n=$(size); pkg "$1" $S /tmp/p.zip ${4:-}; echo "== $2 $(n5 inst
 if [ "$PART" = api ]; then
 for l in 5.0 4.2; do
   n5 level $l; sleep 2; n=$(size); pkg faces/probe-50 $S /tmp/p.zip; n5 install /tmp/p.zip 1129904 >/dev/null; sleep 2
-  echo "API $l:"; since "$n" | grep -aoE "PROBE .*" | cut -c1-200 | sort -u
+  echo "API $l:"; { since "$n" | grep -aoE "PROBE .*" | cut -c1-200 | sort -u; } || true; since "$n" | grep -aE 'rror|could not|not found' | grep -vE 'SYSPROP|layer  not' | cut -c1-220 | sort -u | head -12 || true; shot "api-$l"
   for v in asis m50; do n=$(size); pkg faces/sextant-$v $S /tmp/p.zip; echo "GATE level $l sextant-$v: $(n5 install /tmp/p.zip 1131924 | tr '\n' ' ')"; sleep 2; shot "gate-$l-$v"; since "$n" | grep -aiE 'version|level' | grep -viE 'framework|sdk_v|file_version' | cut -c1-200 | sort -u | head -8 || true; done
 done
 elif [ "$PART" = looks ]; then
@@ -31,7 +31,7 @@ n5 set >/dev/null; n=$(size); tap 240 240 2.5; shot sextant-longpress; tap 240 4
 n5 face 1131924 >/dev/null; n5 rest >/dev/null; sleep 2; shot sextant-rest; tap 240 240
 else
 at() { echo $((72 + ($1 % 6) * 56 + 27)) $((90 + ($1 / 6) * 60 + 29)); }
-back() { if since "$1" | grep -aqE 'gotoScreen|startScreen'; then docker restart -t 1 sim >/dev/null; boot 5.0 >/dev/null; n5 face ${f#*:} >/dev/null; sleep 2; fi; }
+back() { if [ "$(since "$1" | grep -acE 'gotoScreen|startScreen' || true)" -gt 0 ]; then docker restart -t 1 sim >/dev/null; boot 5.0 >/dev/null; n5 face ${f#*:} >/dev/null; sleep 2; fi; }
 W='start screen|startScreen|_launchApp|launchApp|start_app|gotoScreen|PROBE launch'
 for f in probe-click:1129901; do
   pkg faces/${f%:*} $S /tmp/p.zip; n5 install /tmp/p.zip ${f#*:} >/dev/null; sleep 1; i=0
