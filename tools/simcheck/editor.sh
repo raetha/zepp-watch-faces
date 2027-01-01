@@ -12,7 +12,7 @@ if [ $KIND = docker466 ]; then Z setup --docker --screen 466x466 && Z start --do
 else Z setup && Z start --time 2026-10-15T10:08:00 || exit 1; fi
 M=$((S/2)); E=$((S*438/480))
 run() { # label, install arguments
-  Z install "${@:2}"; Z key backspace; Z key backspace; Z set temp=18; P "face-$1"
+  Z install "${@:2}"; [ $KIND = docker466 ] || { Z key backspace; Z key backspace; }; Z set temp=18; P "face-$1"
   Z tap $M $M 2.5; P "picker-$1"; Z tap $M $E; sleep 2; P "edit-$1"; Z key ret; sleep 2
 }
 run fixed sextant
