@@ -56,6 +56,7 @@ All screenshots are taken on the real Zepp OS firmware (Amazfit Balance 2 emulat
 - **Night mode:** everything switches to deep red on pure black between sunset and sunrise, using your weather location's sun times. Turn it off in Edit mode (tap the time).
 - **Mono theme:** an all-white-on-black version, friendly to colour-blind users. Pick it in Edit mode (tap the date).
 - **Always-on display:** outline digits with the date and battery on black, to save battery. The time stays where it is on the normal screen.
+- **Languages:** the weekday, month, weather words and editor are in English, Simplified Chinese or Traditional Chinese, following the watch. Other languages show English.
 
 Every metric has its own icon shape, so colour is never the only cue. Day-mode text meets WCAG contrast guidelines.
 
