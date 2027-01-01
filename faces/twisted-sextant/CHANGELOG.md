@@ -8,6 +8,10 @@ All notable changes to the Twisted Sextant watch face. Format: Keep a Changelog;
 
 - Lactate threshold heart rate and lactate threshold pace, for the bottom-middle slot (the watch fills these in itself, so they can't turn for the corners). They're in the editor as Threshold HR and Threshold pace on watches with Zepp OS API level 4.4 or later. On older ones, such as the round Active 2, the face works as before, without these two.
 
+### Fixed
+
+- The weather words under the time are now the ones Zepp uses, so they name the right condition. Some pointed to a different one: a sandstorm showed as "DUST STORM" and a heavy sandstorm as "SANDSTORM". Also changed: "CLOUDY" (was "PARTLY CLOUDY"), "SNOW SHOWERS" (was "SNOW FLURRIES"), "FLOATING DUST" (was "DUST"), "DUST" (was "SAND"), "RAIN & HAIL" (was "HAIL"), "HEAVY RAINSTORM" (was "HEAVY STORM") and "VERY HEAVY RAINSTORM" (was "SEVERE STORM").
+
 ## [1.1.1] - 2026-12-31
 
 ### Changed
