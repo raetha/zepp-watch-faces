@@ -26,7 +26,7 @@ import {
 import { px } from '@zos/utils';
 import { getScene, SCENE_AOD } from '@zos/app';
 import * as router from '@zos/router';
-import { METRIC_IDS, METRIC_TYPE, METRIC_APP, SENSOR_METRICS, BOUND_METRICS } from '../../../lib/js/metrics';
+import { METRIC_IDS, METRIC_TYPE, METRIC_APP, SENSOR_METRICS, BOUND_METRICS, onThisWatch } from '../../../lib/js/metrics';
 import { isNight } from '../../../lib/js/sun';
 import { textWidth } from '../../../lib/js/format';
 
@@ -55,7 +55,10 @@ export function sextantFace(L) {
   // type numbers follow the full metric list, so a metric keeps its type in every face
   const SLOT_TYPES = METRIC_IDS.map((id) => editType(100001 + METRIC_TYPE[id],
     [L.metrics[id].title, L.metrics[id].title_sc, L.metrics[id].title_tc], `edit/preview_${id}.png`, id))
-    .filter((t) => !L.edit_metrics || L.edit_metrics.indexOf(t.data.id) >= 0);
+    .filter((t) => !L.edit_metrics || L.edit_metrics.indexOf(t.data.id) >= 0)
+    .filter((t) => onThisWatch(t.data.id, hmUI.data_type));
+  // a turned corner needs the value as text, which the face doesn't get for bound metrics
+  const TURNS = (t) => !BOUND_METRICS[t.data.id];
   const FIXED = L.fixed_slots || {};
   /** A tap on a complication opens its app only if it's this short and this still (ms, px). */
   const TAP_MAX_MS = 600;
@@ -221,7 +224,7 @@ export function sextantFace(L) {
         return chosen.data.id;
       };
       const slots = L.slots.map((s, i) => (FIXED[i] ? FIXED[i]
-        : group(101 + i, s.edit, SLOT_TYPES, L.default_slots[i], i < 2 || i === 5)));
+        : group(101 + i, s.edit, s.rot ? SLOT_TYPES.filter(TURNS) : SLOT_TYPES, L.default_slots[i], i < 2 || i === 5)));
       const theme = group(120, L.theme_edit, THEME_TYPES, 'color', false);
       const night = group(121, L.night_edit, NIGHT_TYPES, 'auto', false);
       return { slots, theme, night };

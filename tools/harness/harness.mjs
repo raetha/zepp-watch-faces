@@ -21,7 +21,8 @@ const WIDGET = enumOf(['IMG', 'TEXT', 'TEXT_FONT', 'FILL_RECT', 'ARC_PROGRESS', 
 const WIDGET_NAME = Object.fromEntries(Object.entries(WIDGET).map(([k, v]) => [v, k]));
 const PROP = enumOf(['TEXT', 'SRC', 'VISIBLE', 'MORE', 'CURRENT_TYPE', 'COLOR', 'ANGLE']);
 const DATA_TYPES = ['STEP', 'CAL', 'HEART', 'DISTANCE', 'FLOOR', 'STAND', 'FAT_BURNING', 'SPO2', 'STRESS', 'UVI',
-  'HUMIDITY', 'AQI', 'PAI_WEEKLY', 'WEATHER_CURRENT', 'BATTERY'];
+  'HUMIDITY', 'AQI', 'PAI_WEEKLY', 'WEATHER_CURRENT', 'BATTERY', 'LTHR', 'LTPACE'];
+const NEWER_TYPES = { LTHR: 4.4, LTPACE: 4.4 };   // the API level a data type came with, above the faces' 4.2
 
 // resolve `import ... from '@zos/<name>'` to the stubs below
 const zosPlugin = {
@@ -162,7 +163,8 @@ export async function runFace(face, scenario) {
       align: enumOf(['TOP', 'BOTTOM', 'LEFT', 'RIGHT', 'CENTER_H', 'CENTER_V']),
       show_level: { ONLY_NORMAL: 1, ONLY_AOD: 2, ONLY_EDIT: 4 },
       system_status: enumOf(['DISCONNECT', 'DISTURB', 'CLOCK', 'LOCK']),
-      data_type: enumOf(DATA_TYPES),
+      // scenario.api: the watch's API level (default: the newest)
+      data_type: enumOf(DATA_TYPES.filter((t) => !(NEWER_TYPES[t] > scenario.api))),
       event: enumOf(['CLICK_DOWN', 'CLICK_UP', 'MOVE']),
       createWidget: makeWidget,
       deleteWidget(handle) { handle._w.alive = false; },

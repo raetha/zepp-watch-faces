@@ -1190,6 +1190,14 @@ export const LAYOUT = {
           "on": 8505220,
           "dim": 2571304
         },
+        "lthr": {
+          "on": 16027569,
+          "dim": 4795189
+        },
+        "ltpace": {
+          "on": 14477173,
+          "dim": 4343075
+        },
         "altitude": {
           "on": 12364452,
           "dim": 3683121
@@ -1314,6 +1322,14 @@ export const LAYOUT = {
           "on": 15527664,
           "dim": 4671304
         },
+        "lthr": {
+          "on": 15527664,
+          "dim": 4671304
+        },
+        "ltpace": {
+          "on": 15527664,
+          "dim": 4671304
+        },
         "altitude": {
           "on": 15527664,
           "dim": 4671304
@@ -1435,6 +1451,14 @@ export const LAYOUT = {
           "dim": 4131591
         },
         "recovery": {
+          "on": 14756120,
+          "dim": 4131591
+        },
+        "lthr": {
+          "on": 14756120,
+          "dim": 4131591
+        },
+        "ltpace": {
           "on": 14756120,
           "dim": 4131591
         },
@@ -1594,6 +1618,18 @@ export const LAYOUT = {
       "title": "Recovery time",
       "title_sc": "\u6062\u590d\u65f6\u95f4",
       "title_tc": "\u6062\u5fa9\u6642\u9593",
+      "progress": false
+    },
+    "lthr": {
+      "title": "Threshold HR",
+      "title_sc": "\u4e73\u9178\u9608\u5fc3\u7387",
+      "title_tc": "\u4e73\u9178\u95be\u5fc3\u7387",
+      "progress": false
+    },
+    "ltpace": {
+      "title": "Threshold pace",
+      "title_sc": "\u4e73\u9178\u9608\u914d\u901f",
+      "title_tc": "\u4e73\u9178\u95be\u914d\u901f",
       "progress": false
     },
     "altitude": {

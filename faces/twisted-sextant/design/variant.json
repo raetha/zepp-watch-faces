@@ -28,6 +28,8 @@
     "vo2max",
     "trainload",
     "recovery",
+    "lthr",
+    "ltpace",
     "altitude",
     "pressure",
     "compass",
