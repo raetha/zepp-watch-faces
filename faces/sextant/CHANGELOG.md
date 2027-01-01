@@ -4,6 +4,8 @@ All notable changes to the Sextant watch face. The format follows [Keep a Change
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-31
+
 ### Changed
 
 - Less work for the watch: a refresh redraws only what changed, and the always-on screen no longer listens to the health sensors.
