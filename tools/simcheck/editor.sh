@@ -15,16 +15,9 @@ run() { # label, install arguments
   Z install "${@:2}"; Z key backspace; Z key backspace; Z set temp=18; P "face-$1"
   Z tap $M $M 2.5; P "picker-$1"; Z tap $M $E; sleep 2; P "edit-$1"; Z key ret; sleep 2
 }
-run swapped sextant
+run fixed sextant
+run fixed-twisted twisted-sextant
 python3 tools/simcheck/dims.py faces/sextant $([ $S = 466 ] && echo 10092800 || echo 9568512)
 [ $KIND = docker466 ] && run asbuilt sextant --no-build --as-built
-# the same pictures, only scaled to this screen
-[ $S = 466 ] && { python3 - <<'Q'
-from pathlib import Path
-from PIL import Image
-for p in Path("faces/sextant/assets/common.r").rglob("*.png"):
-    im = Image.open(p).convert("RGBA"); im.resize([max(1, int(v * 466 / 480)) for v in im.size], Image.LANCZOS).save(p)
-Q
-run scaled sextant --no-build; }
 find tools -name serial.log -exec grep -aiE "image|img|decode|size" {} \; | sort | uniq -c | sort -rn | head -15 | cut -c1-200
 Z stop
