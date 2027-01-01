@@ -33,7 +33,7 @@ Zepp OS watch faces for the Amazfit Balance 3 (480×480 round). Sextant is the f
 
 - A `.zab` holds one `.zpk` per screen and chip. `zepp-devkit extract-zpk` picks by device ID (Balance 3 = 11141376), not the first one.
 - The emulator can't decode `zeus build`'s compressed images. `zepp-devkit emu install` swaps the PNGs back in.
-- Faces target API level 4.2 (`@zos/*` modules), the highest the Balance 2 emulator image runs. **When Zepp publishes a Balance 3 emulator image, move to 4.4 (or whatever is current).**
+- Faces are on API level 4.2 (`@zos/*` modules) and stay there (January 1, 2027): nothing newer levels add would show on a face, and asking for 5.0 would drop the round Active 2. Both faces run unchanged on 5.0 (Zepp's second emulator; zepp-devkit's `docs/backlog.md`). Raise it with the first feature that needs it.
 - Face code can't read floors, the current weather, UV, humidity or air quality at any API level. They're bound widgets (`TEXT_FONT` / `IMG_LEVEL` with a data type).
 - The emulator only feeds test values to steps, calories, heart rate and battery reads; the other sensors read 0 there. `DEMO_VALUES` (a generator override) fakes readings for mock-ups.
 - Both designs are locked: there are no switches for alternative designs. Try ideas with `SEXTANT_OVERRIDES` mock-ups; the dropped alternatives are listed in `faces/sextant/docs/design.md` (their code isn't kept).
