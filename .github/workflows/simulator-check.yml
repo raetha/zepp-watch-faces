@@ -6,22 +6,36 @@ on:
 permissions:
   contents: read
 jobs:
-  probe:
+  app:
     runs-on: ubuntu-24.04
     steps:
-      - name: The newer image list and its Docker setup (read only, nothing run)
-        run: |
-          b=https://upload-cdn.zepp.com/zeppos/simulator/docker
-          for f in device-list.json docker-compose.yaml; do echo "=== $f"; curl -fsSL -D h -o $f $b/$f && { grep -iE 'last-modified|content-length' h; head -c 14000 $f; echo; } || echo "not there"; done
-          curl -fsSLI $b/simulator.latest.zip | grep -iE 'HTTP|last-modified|content-length' || true
-          curl -fsSL -o s.zip $b/simulator.latest.zip && unzip -l s.zip | head -80 || true
-      - name: How 2.1.4 uses it
+      - name: How 2.1.4 starts the new emulator (the settings it passes, not its code)
         run: |
           curl -fsSL -o s.deb https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet/20261229/simulator_2.1.4_linux_amd64.deb
           mkdir x; dpkg-deb -x s.deb x
           npx --yes @electron/asar@3.4.1 extract x/opt/simulator/resources/app.asar app 2>/dev/null
-          find app -type f -not -path '*/node_modules/*' | head -60
-          grep -rlE 'simulator/docker' app --include=*.js --include=*.ts | head
-          grep -rhoE '.{1500}simulator/docker/device-list.{2500}' app --include=*.js | head -1 | cut -c1-4200
-          zcat x/usr/share/doc/simulator/changelog.gz | head -30
-          cat x/opt/simulator/resources/firmware/start_qemu.sh | head -60
+          cd app/build/electron; wc -c modules/docker-emulator/*.js
+          grep -nE "docker|image|volume|-e |--env|env|port|apiLevel|API_LEVEL|lyon|480x480|resolution|binary|\.img|load|json|write|deviceSource|SIMULATOR|ws:" modules/docker-emulator/{init,index,device,image}.js | cut -c1-240 | head -230
+          echo ==== types; head -c 2500 modules/docker-emulator/types.js
+          echo ==== lyon; grep -rnoE '.{0,100}lyon.{0,100}' . --include=*.js | cut -c1-320 | head -12
+          echo ==== names; grep -nE "11141376|11075840|Balance" constant/deviceSource.js | head
+  image:
+    runs-on: ubuntu-24.04
+    strategy:
+      matrix:
+        include:
+          - {size: 480x480, id: 2af575c0d60f140d92a0118adeddb9be}
+          - {size: lyon, id: 12a3604081a95700369fb06a7bc07fc7}
+    steps:
+      - name: What's in the image for ${{ matrix.size }}
+        env:
+          ID: ${{ matrix.id }}
+        run: |
+          curl -fsSL -D h -o d.zip https://upload-cdn.zepp.com/zeppos/simulator/docker/$ID.zip; grep -iE 'last-mod|content-len' h
+          unzip -l d.zip | awk '{print $1,$4}' | head -50; unzip -l d.zip | tail -1
+          mkdir d; unzip -q d.zip -d d; cd d
+          find . -maxdepth 4 | head -60
+          find . -type f -size +1M -exec file {} + | cut -c1-200 | head
+          find . -type f \( -name '*.json' -o -name '*.conf' -o -name '*.txt' -o -name '*.sh' -o -name '*.ini' -o -iname '*version*' \) -size -4k | head -12 | while read -r f; do echo "## $f"; head -c 900 "$f"; echo; done
+          e=$(find . -type f -exec file {} + | grep -E 'ELF' | head -1 | cut -d: -f1); echo "elf $e"
+          [ -n "$e" ] && strings -n 6 "$e" | grep -iE '(balance|api_?level|deviceSource|ver[a-z_]* ?[:=])' | sort -u | head -60
