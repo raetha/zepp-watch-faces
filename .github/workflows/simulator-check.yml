@@ -1,0 +1,38 @@
+name: Simulator check
+# One-off checks of Zepp's newest simulator, on this branch only. Never merge.
+on:
+  push:
+    branches: [try/simulator-2.1.4]
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Zepp's image list
+        run: |
+          curl -fsSL -D head.txt -o list.json https://upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json
+          grep -i last-modified head.txt
+          jq -r '.[] | "MODEL \(.modelName) | dev \(.device|tostring) | \(.ratio // "") | " + ([.released[] | "\(.name) api=\(.api_level) os=\(.os_version) hide=\(.hide // false)"] | join("; "))' list.json
+          echo "--- full"; jq -c '.[0]' list.json
+          echo "--- any Balance 3 / Ultra"; grep -oiE 'balance ?(3|ultra)[^"]*' list.json | sort | uniq -c || echo none
+      - name: The simulators
+        run: |
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ripgrep >/dev/null
+          b=https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet
+          curl -fsSL -o 2.1.2.deb $b/20260717/simulator_2.1.2_linux_amd64.deb
+          curl -fsSL -o 2.1.4.deb $b/20261229/simulator_2.1.4_linux_amd64.deb
+          sha256sum *.deb; ls -l *.deb
+          for v in 2.1.2 2.1.4; do mkdir $v; dpkg-deb -x $v.deb $v; (cd $v && find . -type f -printf '%s %p\n' | sort -k2 > ../$v.files); wc -l $v.files; done
+          echo "--- files that differ"; diff <(cd 2.1.2 && find . -type f -exec sha256sum {} + | sort -k2) <(cd 2.1.4 && find . -type f -exec sha256sum {} + | sort -k2) | cut -c1-200 | head -80 || true
+          echo "--- firmware folder"; find 2.1.4/opt/simulator/resources/firmware -maxdepth 3 | head -60
+          find 2.1.4 -name '*.asar'
+      - name: What the app reads
+        run: |
+          for v in 2.1.2 2.1.4; do
+            a=$(find $v -name app.asar | head -1)
+            npx --yes @electron/asar@3.4.1 extract "$a" $v-app 2>/dev/null || { echo "no asar in $v"; continue; }
+            echo "=== $v"; jq -c '{name,version}' $v-app/package.json || true
+            rg -a -o -N --no-filename 'https?://[A-Za-z0-9./_-]*(simulator|emulator|qemu|firmware)[A-Za-z0-9./_-]*' $v-app -g '!node_modules' | sort | uniq -c | head -40
+            rg -a -o -N --no-filename '.{0,80}(emulatorList|[Bb]alance ?(3|Ultra)|11141376).{0,120}' $v-app -g '!node_modules' | sort | uniq -c | head -20
+          done
