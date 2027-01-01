@@ -44,4 +44,4 @@ Sextant 在錶盤中央的海軍藍橫欄上顯示大號等寬黃銅色時間，
 
 ## Work statement
 
-Sextant is an original design by raetha. All artwork (icons, gauges, backgrounds, digits) was drawn for this face; the only third-party asset is the font Roboto Condensed, used under the SIL Open Font License. Source: https://github.com/raetha/zepp-watch-faces
+Sextant is an original design by raetha. All artwork (icons, gauges, backgrounds, digits) was drawn for this face; the only third-party assets are the fonts Roboto Condensed and, for Chinese, Noto Sans SC and TC, used under the SIL Open Font License. Source: https://github.com/raetha/zepp-watch-faces

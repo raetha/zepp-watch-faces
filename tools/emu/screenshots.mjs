@@ -2,14 +2,17 @@
 /**
  * Take a face's README screenshots on the real firmware (the QEMU emulator), following
  * faces/<face>/emu-shots.json. Writes faces/<face>/screenshots/*.png (round, on black)
- * and refreshes the face's icon.png and cover.png from day.png.
+ * and refreshes the face's icon.png and cover.png from day.png, and the store previews.
  *
  *   node tools/emu/screenshots.mjs <face> [--run N]   (npm run screenshots -- <face>); --run: only that run
  *
  * Needs `zepp-devkit emu setup` and a base watch state with the always-on screen
  * turned on (`zepp-devkit emu start`, `enable-aod`, `save-base`); see docs/development.md.
  *
- * Steps: {set: {...}} values on top of the file's "values"; {shot: name};
+ * A run's own "values" go on top of the file's (language 0 is Simplified Chinese, 1 Traditional,
+ * 2 English), and are set before the face is installed, so it starts in that language.
+ *
+ * Steps: {set: {...}} values on top of those; {shot: name};
  * {aod: name} screen off -> always-on shot -> wake; {edit: "open" | "close"};
  * {edit: "slot0".."slot5" | "theme" | "night", taps: n} cycle that edit group n options;
  * {wait: ms} (e.g. for the next minute tick: the 12/24-hour setting applies then).
@@ -66,10 +69,13 @@ for (const [ri, run] of plan.runs.entries()) {
   console.log(`boot at ${run.time}`);
   emu('reset');
   emu('start', '--time', run.time);
+  const base = { ...plan.values, ...run.values };
+  const set = (values) => emu('set', ...Object.entries(values).map(([k, v]) => `${k}=${v}`));
+  if (run.values) set(base);
   emu('install', face);
-  emu('set', ...Object.entries(plan.values).map(([k, v]) => `${k}=${v}`));
+  set(base);
   for (const step of run.steps) {
-    if (step.set) emu('set', ...Object.entries({ ...plan.values, ...step.set }).map(([k, v]) => `${k}=${v}`));
+    if (step.set) set({ ...base, ...step.set });
     else if (step.wait) sleep(step.wait);
     else if (step.shot) { if (!selected) wake(); shot(step.shot); }
     else if (step.aod) { wake(); emu('rest'); sleep(3000); shot(step.aod); wake(); }
@@ -83,4 +89,4 @@ for (const [ri, run] of plan.runs.entries()) {
   }
   emu('stop');
 }
-if (onlyRun === null || onlyRun === 1) execFileSync('python3', [path.join(REPO, 'tools/make_covers.py'), faceDir], { stdio: 'inherit' });
+execFileSync('python3', [path.join(REPO, 'tools/make_covers.py'), faceDir], { stdio: 'inherit' });

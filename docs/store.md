@@ -11,8 +11,8 @@ What's already in place, what's left, and the store-facing text for each face. T
 ## Already in place
 
 - **Package:** CI attaches a `.zab` to every release (`faces/<face>/dist/*.zab` locally). That's the file the store takes.
-- **Previews:** `faces/<face>/docs/store/preview_en.png`, `preview_sc.png` and `preview_tc.png`, 360×360 and under 1 MB (what the Zepp Console accepts), showing 10:09 as Zepp requires. They're rewritten with the screenshots (`npm run screenshots -- <face>`). The face's own text is English in every language, so the three are the same picture.
-- **Languages:** the app name and every editor title are in English, Simplified and Traditional Chinese. On the watch, other languages fall back to English.
+- **Previews:** `faces/<face>/docs/store/preview_en.png`, `preview_sc.png` and `preview_tc.png`, 360×360 and under 1 MB (what the Zepp Console accepts), showing 10:09 as Zepp requires. They're rewritten with the screenshots (`npm run screenshots -- <face>`). Each shows the face in its own language, as Zepp's review rules ask (`day.png`, `day_sc.png` and `day_tc.png` in the face's screenshots).
+- **Languages:** the app name, every editor title and the face's own words (weekdays, months, weather) are in English, Simplified and Traditional Chinese. Chinese is optional: Zepp's design guide asks for all three, but its store lets you pick the languages and its watch face maker offers a single one (checked January 1, 2027). On the watch, other languages fall back to English.
 - **Design rules** ([watch face specification](https://docs.zepp.com/docs/watchface/specification/), [watch face design](https://docs.zepp.com/docs/designs/customization/watchface/)):
   - Text is at least 22px and lines at least 1px. Text, icons and ticks stay well inside the 2px edge margin; only the band and divider lines run to the rim, by design.
   - The always-on screen is black, lights about 5% of the screen (the limit is 10%), uses 2px digit outlines, and keeps the time where it is on the normal screen.

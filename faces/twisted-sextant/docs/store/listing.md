@@ -47,4 +47,4 @@ Twisted Sextant 保留了 Sextant 海軍藍橫欄上的大號黃銅色時間，�
 
 ## Work statement
 
-Twisted Sextant is an original design by raetha, a variant of Sextant. All artwork (icons, gauges, backgrounds, digits) was drawn for this face; the only third-party asset is the font Roboto Condensed, used under the SIL Open Font License. Source: https://github.com/raetha/zepp-watch-faces
+Twisted Sextant is an original design by raetha, a variant of Sextant. All artwork (icons, gauges, backgrounds, digits) was drawn for this face; the only third-party assets are the fonts Roboto Condensed and, for Chinese, Noto Sans SC and TC, used under the SIL Open Font License. Source: https://github.com/raetha/zepp-watch-faces

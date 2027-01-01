@@ -76,7 +76,7 @@ print("date     line dx " + " ".join(f"{(r[0] + r[2]) / 2 - dcx:+.1f}" for r in 
 g = L["glances"]
 gx0, gx1 = min(e["x"] for e in g), max(e["x"] for e in g) + 22
 print(f"glances  row centre x {(gx0 + gx1) / 2:.1f} (screen 240)")
-dimg = L.get("desc_img")
+dimg = L.get("desc_img", {}).get("en")
 if dimg:
     db = ink(dimg["x"], dimg["y"], dimg["x"] + dimg["w"], dimg["y"] + dimg["h"], thr=80)
     if db:

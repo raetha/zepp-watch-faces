@@ -121,6 +121,42 @@
           "aod": "day_aod"
         }
       ]
+    },
+    {
+      "time": "2026-10-15T10:08:00",
+      "values": {
+        "language": 0
+      },
+      "steps": [
+        {
+          "set": {
+            "btcon": false,
+            "mute": true,
+            "alarm": true
+          }
+        },
+        {
+          "shot": "day_sc"
+        }
+      ]
+    },
+    {
+      "time": "2026-10-15T10:08:00",
+      "values": {
+        "language": 1
+      },
+      "steps": [
+        {
+          "set": {
+            "btcon": false,
+            "mute": true,
+            "alarm": true
+          }
+        },
+        {
+          "shot": "day_tc"
+        }
+      ]
     }
   ]
 }
