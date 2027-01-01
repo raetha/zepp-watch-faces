@@ -52,3 +52,7 @@ jobs:
     env:
       IMAGE_ID: ${{ matrix.image }}
     steps: *setup
+  newtests:
+    if: contains(github.event.head_commit.message, '[newtests]')
+    runs-on: ubuntu-24.04
+    steps: *setup

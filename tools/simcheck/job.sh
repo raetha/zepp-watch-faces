@@ -37,4 +37,6 @@ new)
   for f in sextant:1131924 probe-click:1129901 probe-router:1129902; do node tools/simcheck/new.mjs install /tmp/${f%:*}.zip ${f#*:}; sleep 6; grabs new-${f%:*}; done
   cat $(find /tmp/sim/logs -type f) | tr -d '\000' | grep -aE 'PROBE|API_LEVEL|TypeError|ReferenceError' | cut -c1-260 | head -150
   docker logs sim 2>&1 | tr -d '\000' | grep -aE 'PROBE|API_LEVEL|TypeError|ReferenceError' | cut -c1-260 | head -150 ;;
+newtests)
+  bash tools/simcheck/new-tests.sh ;;
 esac

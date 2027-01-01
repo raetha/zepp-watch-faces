@@ -17,4 +17,12 @@ if (cmd === 'install') {
 }
 if (cmd === 'install' || cmd === 'face') ws.send(JSON.stringify({ method: 'ChangeWatchFace', appid: hex(cmd === 'face' ? a : b) }));
 if (cmd === 'open') ws.send(JSON.stringify({ method: 'OpenProject', appid: hex(a) }));
-await sleep(2500); ws.close(); process.exit(0);
+if (cmd === 'rest') ws.send(JSON.stringify({ method: 'ScreenRest' }));
+if (cmd === 'set') { // the values Zepp's simulator sends (zepp-devkit emu.mjs has the full list)
+  const v = { calorie: ['string', 486], heartrate: 72, walkstep: 12486, goal_walkstep: 15000, battery: 82, distance: 885, pai: 75, timeformat: ['bool', true], btcon: ['bool', true], weather: 0, temp: 18,
+    tempmax: 29, tempmin: 12, f_temphl: ['bool', true], f_weather: ['bool', true], f_tempnow: ['bool', true], f_aqi: ['bool', true], aqi: 50, uvi: 4, humidity: 50, sunrise_h: 6, sunrise_m: 30, sunset_h: 18, sunset_m: 30,
+    goal_calorie: 800, stand: 5, goal_stand: 12, floor: 7, stress: 31, fat_burn: 10, goal_fat_burn: 30, spo2: 98, baro: 1013 };
+  const body = '{' + Object.entries(v).map(([k, x]) => `vcfg_${k}|${Array.isArray(x) ? x[0] : 'int32'}|${Array.isArray(x) ? x[1] : x}\r\n`).join('') + '}';
+  ws.send(JSON.stringify({ method: 'Config', vconfig: 'buffer' }).replace('buffer', body));
+}
+await sleep(cmd === 'level' || cmd === 'rest' ? 1000 : 2000); ws.close(); process.exit(0);
