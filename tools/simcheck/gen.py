@@ -77,3 +77,16 @@ WatchFace({ onInit() {}, build() { console.log('PROBE raw=old face built'); try 
   const t = hmUI.createWidget(hmUI.widget.TEXT, { x: 60, y: 200, w: 360, h: 60, text: 'OLD API', text_size: 40, color: 0xffffff });
 }, onDestroy() {} });
 """)
+
+# are the newer APIs really there
+face("probe-50", 1129904, "")
+Path("faces/probe-50/watchface/index.js").write_text("""
+import * as ui from '@zos/ui'; import * as utils from '@zos/utils'; import * as device from '@zos/device'; import * as inter from '@zos/interaction'; import * as crypto from '@zos/crypto'; import * as storage from '@zos/storage'; import * as settings from '@zos/settings';
+const t = (k, f) => { let v; try { v = f(); } catch (e) { v = `ERR ${e}`; } console.log(`PROBE ${k}=${v}`); };
+WatchFace({ onInit() {}, build() {
+  t('5.0 LIST_VIEW', () => ui.widget.LIST_VIEW); t('5.0 valueToBuffer', () => typeof utils.valueToBuffer); t('5.0 cborEncode', () => typeof utils.cborEncode);
+  t('5.0 getDataDiskInfo', () => typeof device.getDataDiskInfo); t('5.0 KEY_MIDDLE', () => inter.KEY_MIDDLE); t('5.0 getRandomValues', () => typeof crypto.getRandomValues); t('5.0 TypedStorage', () => typeof storage.TypedStorage);
+  t('5.2 getWearWrist', () => typeof settings.getWearWrist); t('4.2 uuid', () => typeof device.getDeviceInfo().uuid);
+  t('4.4 LTHR', () => ui.data_type.LTHR); t('4.4 LTPACE', () => ui.data_type.LTPACE); t('4.2 BIO_CHARGE', () => ui.data_type.BIO_CHARGE); t('4.0 HRV', () => ui.data_type.HRV);
+}, onDestroy() {} });
+""")

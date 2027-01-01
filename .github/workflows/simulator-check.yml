@@ -58,8 +58,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [taps]
-        third: [0, 1, 2]
+        include:
+          - {part: looks, third: 0}
+          - {part: api, third: 0}
     env:
       PART: ${{ matrix.part }}
       THIRD: ${{ matrix.third }}
