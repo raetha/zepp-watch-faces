@@ -1,6 +1,6 @@
 # Developing watch faces in this repo
 
-This is the canonical guide for the repository. Read it before changing anything.
+This is the canonical guide for the repository. Read it before changing anything. What holds for every Zepp OS project (the platform, testing, Zepp's store rules) is kept in the owner's `zepp-os` skill, which Claude sessions load; this guide has the parts this repository depends on.
 
 ## Layout
 
@@ -93,7 +93,7 @@ If more than one face needs a piece of code, move it to `lib/js/` or `lib/py/zfk
 
 ## Testing on the emulator
 
-`zepp-devkit emu` (from [zepp-devkit](https://github.com/raetha/zepp-devkit), shared with Kestrel) runs a face on the real Zepp OS firmware, headless, using the QEMU emulator that ships with Zepp's simulator. The image is the Amazfit Balance 2 (480×480 round, Zepp OS 5), the closest one Zepp publishes to the Balance 3. It's the same firmware a watch runs, so it shows what the offline harness can only approximate:
+`zepp-devkit emu` (from [zepp-devkit](https://github.com/raetha/zepp-devkit), shared with Kestrel) runs a face on the real Zepp OS firmware, headless, using the QEMU emulator that ships with Zepp's simulator. The image is the Amazfit Balance 2 (480×480 round, Zepp OS 5, API level 4.2), the closest one Zepp publishes to the Balance 3. It's the same firmware a watch runs, so it shows what the offline harness can only approximate:
 - real text placement and arc drawing,
 - edit mode,
 - data binding (weather, floors and so on),
@@ -162,6 +162,12 @@ Only shots the READMEs or the install site use are kept. A full Sextant set take
 - Test values (`set`) reach steps, calories, heart rate and battery through `@zos/sensor`, and every bound widget. Distance, PAI, stand, fat burning and stress read 0 through `@zos/sensor` even when set (their bound widgets do show the values), and so do training, barometer and body temperature. Sleep and blood oxygen read the emulator's own data (`getLastFewHour()`; `getCurrent()` is 0), and the compass a made-up heading that changes. Check all of these on a real watch. For mock-ups, `DEMO_VALUES` in `design/config.py` (an override) shows given values instead of readings.
 - The weather location is fixed (Beijing data: sunset 17:55). Weather values only update when they change.
 - The always-on screen gets no weather data: bound weather widgets there show nothing (or "--"), even while the normal screen shows the weather. Other bindings (battery) and `IMG_LEVEL` work there.
+
+**Sensors that differ from what you'd expect** (the harness's stubs behave the same way):
+- `HeartRate` has `onLastChange`, not `onChange`. Pai, Sleep, Workout, BodyTemperature and Weather have no change event, so they refresh with the minute tick.
+- `BodyTemperature.getCurrent()` returns `{value, time}`, not the documented `{current, timeinterval}`, and on a watch the value is in hundredths of a °C (3350 is 33.5 °C).
+- `BloodOxygen.getCurrent()` holds only the last measurement taken by hand; the automatic ones are in `getLastFewHour()`.
+- Log what a sensor returns on the emulator before relying on a field name.
 
 The firmware log, including the face's `console.log` output, is in `tools/.emu/serial.log`. Watch state persists in `tools/.emu/flash.bin`.
 
@@ -268,16 +274,11 @@ Each face's QR code (`faces/<face>/docs/install-qr.png`) encodes `zpkd1://raetha
 
 For each face, CI's DEV step runs `zepp-devkit preview faces/<face>-dev ... --watches "$TEST_WATCHES" --github`: the real `zeus preview -s -t "<TEST_WATCHES>"`, from [zepp-devkit](https://github.com/raetha/zepp-devkit), whose README explains what it does and why. `TEST_WATCHES` in `build.yml` is "Amazfit Balance 3,Amazfit Balance 3 Ti" (the 3 Ti is a separate model in Zeus). The upload needs an app ID that belongs to the account, hence the registered DEV apps. Without the three repository secrets (**Settings → Secrets and variables → Actions**: `ZEPP_APPTOKEN`, `ZEPP_USERID`, `ZEPP_CNAME`), or when an upload fails, it's a warning on a push's run and the page falls back to our own codes; a scheduled run fails (`zepp-devkit preview-check`), so an expired login gets noticed. It runs only for pushes to `dev` and `main` and on the schedule, never for pull requests. Kestrel (`raetha/zepp-kestrel`) uses the same account, so the same values work in both repositories; update both when the login expires.
 
-To get the secrets, from any browser including a phone:
-
-1. Open https://user.zepp.com/universalLogin/index.html#/login?project_name=zeppos_zeus_cli&platform_app=com.huami.webapp&project_redirect_uri=http%3A%2F%2Flocalhost%3A8765%2Flogin%2Fcallback and sign in with the Zepp developer account.
-2. The browser then tries to open `http://localhost:8765/login/callback?apptoken=…&userid=…&cname=…` and fails to connect. That's expected: the address bar holds the values. Copy them into the three secrets (`apptoken` → `ZEPP_APPTOKEN`, `userid` → `ZEPP_USERID`, `cname` → `ZEPP_CNAME`; still URL-encoded is fine).
-
-When the token expires, the run says so ("Zepp refused the login"): repeat both steps.
+How to get the three secrets, from any browser: zepp-devkit's README, ["The Zepp login"](https://github.com/raetha/zepp-devkit#the-zepp-login). When the token expires, the run says so ("Zepp refused the login"): get them again the same way.
 
 **Keeping previews valid:** there must always be a test build that installs, however quiet the repo is. Without one, someone on a test build has nothing to install again until the faces are in the Zepp store and a released version is there to go back to (the owner's rule, 2026-12-31). So the workflow also runs on a schedule, every 3 days (`17 9 */3 * *`, UTC), and rebuilds and re-uploads the test builds from the tip of `dev`, whether or not anything changed. Codes last 7 days, so one refresh can fail without the page running out. Skipping a build because nothing changed is only for pushes to `dev` (`tools/test/repo.test.mjs` checks this). A scheduled run fails (`preview-check` job, after the site is redeployed with whatever it has) when a preview didn't upload or the secrets are missing, so GitHub emails the owner. That's the early warning that the login has expired. Pushes still treat a failed upload as a warning. GitHub runs scheduled workflows from `main`'s copy of `build.yml` and `tools/requirements.txt`, on `dev`'s faces, so a change to the workflow takes effect with the next release (and `tools/make_dev_variant.py` on `dev` has to work with `main`'s workflow). It also pauses them after 60 days without activity in the repo, so each scheduled run enables the workflow again (`keep-schedule`), which starts the 60 days over; if it's ever paused, re-enable it under **Actions**.
 
-Security: treat the token like a password, and never paste it into a chat or a sandbox. The decoded values are masked in logs (`::add-mask::`), and the login file exists only on the job's throwaway runner. Never print the Zepp app's log anywhere public (it holds every app's stored settings), and never run `zeus bridge` in CI: once connected, it streams that log.
+Security: treat the token like a password, and never paste it into a chat or a sandbox. Never print the Zepp app's log anywhere public (it holds every app's stored settings), and never run `zeus bridge` in CI: once connected, it streams that log. How CI handles the login is in the same README section.
 
 **Draft faces:** a face containing a `DRAFT` file is built and tested but never released. `npm run new-face` creates one; delete the file when the face is ready for its first release.
 
@@ -300,4 +301,5 @@ Reviewed at each full review (`docs/audits.md`); what was last looked at:
 | Zeus CLI | 1.10.3 (pinned in `build.yml`) | `npm view @zeppos/zeus-cli time`; compare the `.zab` before and after, since Zeus installs the newest builder its version allows |
 | Zepp OS typings | `@zeppos/device-types` 4.0.0 | `npm view @zeppos/device-types version` |
 | Zepp's device list | December 31, 2026: the Balance 3 is on API level 5.0, the round Active 2 on 4.2 | [device list](https://docs.zepp.com/docs/reference/related-resources/device-list/) |
+| Zepp's own skills | commit 4c9b522 (December 31, 2026): none installed, the useful parts are in the owner's `zepp-os` skill, which says how to compare again | [zepp-health/zeppos-skills](https://github.com/zepp-health/zeppos-skills) |
 | Emulator images | the Balance 2 is the closest to the Balance 3 | `upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json` (`zepp-devkit emu setup` reads it) |
