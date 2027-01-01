@@ -58,7 +58,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [looks]
+        part: [taps]
     env:
       PART: ${{ matrix.part }}
     steps: *setup
