@@ -9,30 +9,19 @@ jobs:
   probe:
     runs-on: ubuntu-24.04
     steps:
-      - name: Zepp's image list
+      - name: The newer image list and its Docker setup (read only, nothing run)
         run: |
-          curl -fsSL -D head.txt -o list.json https://upload-cdn.huami.com/zeppos/simulator/download/emulatorList.json
-          grep -i last-modified head.txt
-          jq -r '.[] | "MODEL \(.modelName) | dev \(.device|tostring) | \(.ratio // "") | " + ([.released[] | "\(.name) api=\(.api_level) os=\(.os_version) hide=\(.hide // false)"] | join("; "))' list.json
-          echo "--- full"; jq -c '.[0]' list.json
-          echo "--- any Balance 3 / Ultra"; grep -oiE 'balance ?(3|ultra)[^"]*' list.json | sort | uniq -c || echo none
-      - name: The simulators
+          b=https://upload-cdn.zepp.com/zeppos/simulator/docker
+          for f in device-list.json docker-compose.yaml; do echo "=== $f"; curl -fsSL -D h -o $f $b/$f && { grep -iE 'last-modified|content-length' h; head -c 14000 $f; echo; } || echo "not there"; done
+          curl -fsSLI $b/simulator.latest.zip | grep -iE 'HTTP|last-modified|content-length' || true
+          curl -fsSL -o s.zip $b/simulator.latest.zip && unzip -l s.zip | head -80 || true
+      - name: How 2.1.4 uses it
         run: |
-          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ripgrep >/dev/null
-          b=https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet
-          curl -fsSL -o 2.1.2.deb $b/20260717/simulator_2.1.2_linux_amd64.deb
-          curl -fsSL -o 2.1.4.deb $b/20261229/simulator_2.1.4_linux_amd64.deb
-          sha256sum *.deb; ls -l *.deb
-          for v in 2.1.2 2.1.4; do mkdir $v; dpkg-deb -x $v.deb $v; (cd $v && find . -type f -printf '%s %p\n' | sort -k2 > ../$v.files); wc -l $v.files; done
-          echo "--- files that differ"; diff <(cd 2.1.2 && find . -type f -exec sha256sum {} + | sort -k2) <(cd 2.1.4 && find . -type f -exec sha256sum {} + | sort -k2) | cut -c1-200 | head -80 || true
-          echo "--- firmware folder"; find 2.1.4/opt/simulator/resources/firmware -maxdepth 3 | head -60
-          find 2.1.4 -name '*.asar'
-      - name: What the app reads
-        run: |
-          for v in 2.1.2 2.1.4; do
-            a=$(find $v -name app.asar | head -1)
-            npx --yes @electron/asar@3.4.1 extract "$a" $v-app 2>/dev/null || { echo "no asar in $v"; continue; }
-            echo "=== $v"; jq -c '{name,version}' $v-app/package.json || true
-            rg -a -o -N --no-filename 'https?://[A-Za-z0-9./_-]*(simulator|emulator|qemu|firmware)[A-Za-z0-9./_-]*' $v-app -g '!node_modules' | sort | uniq -c | head -40
-            rg -a -o -N --no-filename '.{0,80}(emulatorList|[Bb]alance ?(3|Ultra)|11141376).{0,120}' $v-app -g '!node_modules' | sort | uniq -c | head -20
-          done
+          curl -fsSL -o s.deb https://upload-cdn.zepp.com/zepp-applet-and-wechat-applet/20261229/simulator_2.1.4_linux_amd64.deb
+          mkdir x; dpkg-deb -x s.deb x
+          npx --yes @electron/asar@3.4.1 extract x/opt/simulator/resources/app.asar app 2>/dev/null
+          find app -type f -not -path '*/node_modules/*' | head -60
+          grep -rlE 'simulator/docker' app --include=*.js --include=*.ts | head
+          grep -rhoE '.{1500}simulator/docker/device-list.{2500}' app --include=*.js | head -1 | cut -c1-4200
+          zcat x/usr/share/doc/simulator/changelog.gz | head -30
+          cat x/opt/simulator/resources/firmware/start_qemu.sh | head -60
