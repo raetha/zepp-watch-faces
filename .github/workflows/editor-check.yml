@@ -1,0 +1,31 @@
+name: Editor check
+# One-off check of the 466x466 editor, on this branch only. Never merge.
+on:
+  push:
+    branches: [claude/project-thread-9qrmu2]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [active2, balance2, docker466]
+    name: ${{ matrix.kind }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - name: Install
+        run: |
+          (sudo apt-get update -q && sudo apt-get install -y -q xdotool xvfb libvte-2.91-0 libaio1t64 libsdl2-2.0-0) >/dev/null &
+          (npm ci; npm install -g @zeppos/zeus-cli@1.10.3) >/dev/null 2>&1 &
+          pip install -q --break-system-packages git+https://github.com/raetha/zepp-devkit@dev 2>&1 | tail -2; wait
+      - env:
+          KIND: ${{ matrix.kind }}
+        run: timeout 720 bash tools/simcheck/editor.sh
