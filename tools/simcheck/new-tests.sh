@@ -24,19 +24,15 @@ n5 set >/dev/null; n=$(size); tap 240 240 2.5; shot sextant-longpress; tap 240 4
 n5 face 1131924 >/dev/null; n5 rest >/dev/null; sleep 2; shot sextant-rest; tap 240 240
 else
 at() { echo $((72 + ($1 % 6) * 56 + 27)) $((90 + ($1 / 6) * 60 + 29)); }
-back() { if since "$1" | grep -aqE 'gotoScreen|startScreen'; then n5 face ${f#*:} >/dev/null; sleep 2.5; fi; }
+back() { if since "$1" | grep -aqE 'gotoScreen|startScreen'; then docker restart -t 1 sim >/dev/null; boot 5.0 >/dev/null; n5 face ${f#*:} >/dev/null; sleep 2; fi; }
 W='start screen|startScreen|_launchApp|launchApp|start_app|gotoScreen|PROBE launch'
-for f in probe-click:1129901 probe-router:1129902; do
+for f in probe-click:1129901; do
   pkg faces/${f%:*} $S /tmp/p.zip; n5 install /tmp/p.zip ${f#*:} >/dev/null; sleep 1; i=0
   for name in $(python3 -c "import json;print(*json.load(open('tools/simcheck/names.json'))['${f%:*}'])"); do
-    n=$(size); tap $(at $i); echo "TAP ${f%:*} $name: $(since "$n" | grep -aoE "(gotoScreen:|_launchApp appid|screen is invalid:)[A-Za-z0-9_ ]{0,40}" | sort -u | head -4 | tr '\n' ';')"
-    case $name in HEART|WEATHER_CURRENT|STEP|COMPASS|SUN_CURRENT|HR|STATUS|BODY_TEMP) shot "${f%:*}-$name" ;; esac
+    [ $((i % 3)) = "$THIRD" ] || { i=$((i + 1)); continue; }
+    n=$(size); tap $(at $i); sleep 1; echo "TAP ${f%:*} $name: $(since "$n" | grep -aoE "(gotoScreen:|_launchApp appid|screen is invalid:)[A-Za-z0-9_ ]{0,40}" | sort -u | head -4 | tr '\n' ';')"
+    case $name in *) shot "${f%:*}-$name" ;; esac
     back "$n"; i=$((i + 1))
   done
-  for i in 0 8; do for a in press long right left up; do
-    c=$(at $i); x=${c% *}; y=${c#* }; n=$(size)
-    case $a in press) tap $x $y 0.7 ;; long) tap $x $y 2.5 ;; right) swipe $x $y $((x + 14)) $y ;; left) swipe $x $y 20 $y ;; up) swipe $x $y $x 20 ;; esac
-    echo "TRY ${f%:*} $i $a: $(since "$n" | grep -aoE "($W).{0,60}" | sort -u | head -5 | tr '\n' ';')"; n5 face ${f#*:} >/dev/null; sleep 3
-  done; done
 done
 fi

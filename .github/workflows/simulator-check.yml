@@ -59,6 +59,8 @@ jobs:
       fail-fast: false
       matrix:
         part: [taps]
+        third: [0, 1, 2]
     env:
       PART: ${{ matrix.part }}
+      THIRD: ${{ matrix.third }}
     steps: *setup
