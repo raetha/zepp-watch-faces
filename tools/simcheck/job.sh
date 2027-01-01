@@ -25,8 +25,8 @@ PY
 old)
   python3 tools/simcheck/gen.py 4.2; zepp-devkit emu setup; bash tools/simcheck/old.sh ;;
 new)
-  bash tools/simcheck/new-start.sh; export DISPLAY=:99
-  for i in $(seq 1 30); do sleep 3; node tools/simcheck/new.mjs level 5.0 && break; done
+  bash tools/simcheck/new-start.sh ${IMAGE_ID:-}; export DISPLAY=:99
+  for i in $(seq 1 25); do sleep 2; docker ps -q | grep -q . || break; node tools/simcheck/new.mjs level 5.0 && break; done
   docker ps -a; docker logs --tail 40 sim 2>&1 | cut -c1-250; ls -la /tmp/sim/logs /tmp/.X11-unix; for f in $(find /tmp/sim/logs -type f); do echo "## $f"; tail -c 2500 "$f" | tr -d '\000'; done
   grabs() { import -window root /tmp/n.png && identify /tmp/n.png && python3 tools/simcheck/pic.py /tmp/n.png "$1"; }
   xdotool search --name '.*' getwindowgeometry 2>/dev/null | head -20 || true
