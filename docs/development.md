@@ -187,7 +187,7 @@ zepp-devkit emu install sextant && zepp-devkit emu shot a2.png
 - **Always-on screen**, with the setting on and following the watch face, shows the outline time, date and battery.
 - **466×466** (Active 2 image): both faces' scaled package lays out the same as at 480, with every text, icon and gauge in place (normal screen, colour and night themes).
 
-Still to check on a real watch: **distance units** (`getDistanceUnit()`), °F for body temperature and the forecast (assumed to come in °C), and the readings of distance, PAI, stand, fat burning, blood oxygen, stress, sleep, training, barometer, body temperature and compass, which the emulator can't feed (see the emulator limits). If those read 0 on a watch, those metrics can go back to bound widgets in `lib/js/metrics.js`.
+Still to check on a real watch: **distance units** (`getDistanceUnit()`), °F for the forecast (assumed to come in °C), and the readings of distance, PAI, stand, fat burning, blood oxygen, stress, sleep, training, barometer and compass, which the emulator can't feed (see the emulator limits). If those read 0 on a watch, those metrics can go back to bound widgets in `lib/js/metrics.js`.
 
 ## Phone-side settings (not built)
 

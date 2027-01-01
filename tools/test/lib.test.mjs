@@ -86,10 +86,10 @@ test('the history is read once a minute', () => {
 
 test('body temperature comes from the firmware\'s `value`, or else from the day so far', () => {
   const day = (...v) => () => [...v, ...new Array(288 - v.length).fill(-1000)];
-  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 36.4, time: 0 }), getToday: day(33) }), '36.4°');
-  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 36.4, time: 0 }) }, { fahrenheit: true }), '97.5°');
-  assert.equal(read('bodytemp', { getCurrent: () => ({ current: 35.2, timeinterval: 5 }) }), '35.2°');   // as documented
-  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 0, time: 0 }), getToday: day(33.1, -1000, 33.8) }), '33.8°');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 3350, time: 0 }), getToday: day(3300) }), '33.5°');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 3350, time: 0 }) }, { fahrenheit: true }), '92.3°');
+  assert.equal(read('bodytemp', { getCurrent: () => ({ current: 35.2, timeinterval: 5 }) }), '35.2°');   // as documented, in degrees
+  assert.equal(read('bodytemp', { getCurrent: () => ({ value: 0, time: 0 }), getToday: day(3310, -1000, 3380) }), '33.8°');
   assert.equal(read('bodytemp', { getCurrent: () => ({ value: -1000, time: 0 }), getToday: day() }), '--');
   assert.equal(read('bodytemp', { getCurrent: () => ({ value: 0, time: 0 }), getToday: () => new Array(288).fill(0) }), '--');
 });

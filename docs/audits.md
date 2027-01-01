@@ -35,7 +35,8 @@ Two people reported three problems on Sextant's page in October; Twisted Sextant
 - **Blood oxygen always 96% (fixed).** `getCurrent()` holds the last measurement taken by hand. The automatic ones are in `getLastFewHour()`, so the face shows whichever is newer.
 - **The blood oxygen shortcut did nothing (fixed).** It had no app; Zepp has had `SYSTEM_APP_SPO2` since API level 3.0. A test now asks for an app for every complication.
 - **Every other sensor checked the same way.** What each returns was logged on the firmware, and the field names match. Two couldn't be compared, because the emulator returns nothing for them: `Workout.getStatus()` gives `{}` there, and the barometer no value. Training load and recovery showed 0 for that; they show "--" now.
-- **Not confirmed on a watch:** a body temperature reading (the emulator has none) and the blood oxygen app opening (the emulator calls its launcher with the right app, but has no apps).
+- **Body temperature a hundred times too high in the first test build (fixed the same evening).** A watch reports hundredths of a °C (3350 for 33.5 °C), which neither the reference nor the emulator showed; trying the test build on a real watch did.
+- **Not confirmed on a watch:** the blood oxygen app opening (the emulator calls its launcher with the right app, but has no apps).
 
 The lesson is in step 4 of the checklist: hold the stand-ins to what the firmware returns, not only to the typings. The store pages' comments are worth reading at each review (step 12).
 

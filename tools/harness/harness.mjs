@@ -141,7 +141,7 @@ export async function runFace(face, scenario) {
     Sleep: sensorClass('SLEEP', [], (d) => ({ updateInfo: () => {}, getInfo: () => ({ totalTime: d.total || 0, score: d.score || 0 }) })),
     Workout: sensorClass('WORKOUT', [], (d) => ({ getStatus: () => ({ vo2Max: d.vo2max || 0, trainingLoad: d.load || 0, fullRecoveryTime: d.recovery || 0 }) })),
     Barometer: sensorClass('BAROMETER', CHANGE, (d) => ({ getAltitude: () => d.altitude, getAirPressure: () => d.pressure || 0 })),
-    // as on the firmware, which returns `value` where the typings say `current`
+    // as on a watch: `value` where the typings say `current`, in hundredths of a °C
     BodyTemperature: sensorClass('BODY_TEMP', [], (d) => ({
       getCurrent: () => ({ value: d.value || 0, time: 0 }), getToday: () => d.today || new Array(288).fill(-1000),
     })),

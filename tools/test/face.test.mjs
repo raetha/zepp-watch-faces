@@ -90,7 +90,7 @@ for (const face of FACES) {
   test(`${face}: blood oxygen and body temperature show, and open their apps`, async () => {
     const s = scenario(face, 'day', ['spo2', 'bodytemp', 'steps', 'pai', 'stand', 'weather', 'color', 'off']);
     s.sensors.SPO2 = { value: 96, time: 1, history: [{ spo2: 93, time: 2 }] };
-    s.sensors.BODY_TEMP = { value: 36.4 };
+    s.sensors.BODY_TEMP = { value: 3640 };
     const r = await run(face, s);
     assert.deepEqual([0, 1].map((i) => r.watchface.dyn.slots[i].shown), ['93%|', '36.4°|']);
     r.taps[0]();
