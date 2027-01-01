@@ -4,6 +4,10 @@ All notable changes to the Twisted Sextant watch face. Format: Keep a Changelog;
 
 ## [Unreleased]
 
+### Fixed
+
+- The weather words under the time are now the ones Zepp uses, so they name the right condition. Some pointed to a different one: a sandstorm showed as "DUST STORM" and a heavy sandstorm as "SANDSTORM". Also changed: "CLOUDY" (was "PARTLY CLOUDY"), "SNOW SHOWERS" (was "SNOW FLURRIES"), "FLOATING DUST" (was "DUST"), "DUST" (was "SAND"), "RAIN & HAIL" (was "HAIL"), "HEAVY RAINSTORM" (was "HEAVY STORM") and "VERY HEAVY RAINSTORM" (was "SEVERE STORM").
+
 ## [1.1.1] - 2026-12-31
 
 ### Changed

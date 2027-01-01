@@ -168,10 +168,14 @@ THEMES = {
 BATTERY_COLORS = {"high": "#3DDC84", "mid": "#FFB03D", "low": "#FF4D5E"}
 
 # weather condition index (Zepp OS) -> (icon kind, description)
+# The words are Zepp's own, so that none names a neighbouring condition: the table in
+# zepp-health/zeppos-docs, docs/reference/device-app-api/newAPI/sensor/Weather.mdx. Shortened:
+# 7 and 8 (Moderate Rain, Moderate Snow), 12 (Rain and Snow), 14 (Hazy), and the night ones.
+# 28 is Zepp's "Sunny Nighttime". Widest: 18, 227px of the 260px box.
 WEATHER = [
-    ("partly_day", "PARTLY CLOUDY"),      # 0
+    ("partly_day", "CLOUDY"),             # 0
     ("shower", "SHOWERS"),                # 1
-    ("snow_light", "SNOW FLURRIES"),      # 2
+    ("snow_light", "SNOW SHOWERS"),       # 2
     ("sunny", "SUNNY"),                   # 3
     ("overcast", "OVERCAST"),             # 4
     ("rain_light", "LIGHT RAIN"),         # 5
@@ -180,22 +184,22 @@ WEATHER = [
     ("snow", "SNOW"),                     # 8
     ("snow_heavy", "HEAVY SNOW"),         # 9
     ("rain_heavy", "HEAVY RAIN"),         # 10
-    ("dust", "DUST STORM"),               # 11
+    ("dust", "SANDSTORM"),                # 11
     ("sleet", "SLEET"),                   # 12
     ("fog", "FOG"),                       # 13
     ("fog", "HAZE"),                      # 14
     ("thunder", "T-STORMS"),              # 15
     ("snow_heavy", "SNOWSTORM"),          # 16
-    ("dust", "DUST"),                     # 17
-    ("rain_heavy", "SEVERE STORM"),       # 18
-    ("hail", "HAIL"),                     # 19
+    ("dust", "FLOATING DUST"),            # 17
+    ("rain_heavy", "VERY HEAVY RAINSTORM"),  # 18
+    ("hail", "RAIN & HAIL"),              # 19
     ("thunder", "T-STORMS & HAIL"),       # 20
-    ("rain_heavy", "HEAVY STORM"),        # 21
-    ("dust", "SAND"),                     # 22
-    ("dust", "SANDSTORM"),                # 23
+    ("rain_heavy", "HEAVY RAINSTORM"),    # 21
+    ("dust", "DUST"),                     # 22
+    ("dust", "HEAVY SANDSTORM"),          # 23
     ("rain_heavy", "RAINSTORM"),          # 24
     ("unknown", ""),                      # 25
-    ("partly_night", "PARTLY CLOUDY"),    # 26
+    ("partly_night", "CLOUDY"),           # 26
     ("shower", "SHOWERS"),                # 27
     ("clear_night", "CLEAR"),             # 28
 ]
