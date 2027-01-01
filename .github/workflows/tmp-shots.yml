@@ -37,10 +37,12 @@ jobs:
           FACE: ${{ matrix.face }}
         run: |
           node tools/emu/screenshots.mjs "$FACE"
-          zepp-devkit emu set weather=18
-          sleep 2
+          echo "--- errors"; tr -d '\000' < tools/.emu/serial.log | grep -aE "TypeError|ReferenceError|JS_ERR" | head || true
+          tar cf - $(git status --short -uall "faces/$FACE" | awk '{print $2}') | base64 -w 4000 | sed "s/^/TAR /"
+          zepp-devkit emu reset
+          zepp-devkit emu start --time 2026-10-15T10:08:00
+          zepp-devkit emu install "$FACE"
+          zepp-devkit emu set weather=18 temp=18
           zepp-devkit emu tap 240 240; zepp-devkit emu face
           zepp-devkit emu shot /tmp/w18.png
-          echo "--- errors"; tr -d '\000' < tools/.emu/serial.log | grep -aE "TypeError|ReferenceError|JS_ERR" | head || true
-          cp /tmp/w18.png "faces/$FACE/screenshots/tmp_w18.png"
-          tar cf - $(git status --short -uall "faces/$FACE" | awk '{print $2}') | base64 -w 4000 | sed "s/^/TAR /"
+          base64 -w 4000 /tmp/w18.png | sed "s/^/W18 /"
