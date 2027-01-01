@@ -197,7 +197,7 @@ zepp-devkit emu stop                                  # back to the QEMU emulato
 **It doesn't replace the QEMU emulator** (looked at on January 1, 2027, simulator 2.1.4). zepp-devkit's README compares the two; for the faces it comes down to this:
 - **Steps, calories and heart rate read 0 and the battery 50, whatever `set` says,** because the faces read them through `@zos/sensor`. So the README screenshots, and anything about those values, stay with QEMU. Bound widgets do get their values, except the heart rate ("--"). That includes the weather.
 - **It isn't a watch on 4.2.** Code that needs a newer level works there even when it wouldn't on an older watch, so check "does it still work on 4.2" on the QEMU Balance 2 and Active 2.
-- **The 466×466 editor needs `install sextant --as-built`:** the swapped-in PNGs are the 480 ones, too big for its boxes, which then come out empty. The same happens on QEMU's Active 2; the package people install is fine. With `--as-built` the dark blue band looks green, which the PNGs don't show.
+- **Pictures on a 466×466 watch:** `emu install` swaps in the PNGs, which are drawn for 480. Up to zepp-devkit 0.3.0 it didn't scale them, and the editor's boxes came out empty on both emulators, because the watch leaves out a picture too big for its box. From 0.4.0 it scales them to the size the build gives them, and both faces' editors are filled on the Active 2 image and here (seen January 1, 2027). The package people install was never affected. `--as-built` shows the build's own images instead, but the dark blue band then looks green.
 
 ### What the emulator confirmed (October 2026)
 
